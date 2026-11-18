@@ -66,7 +66,7 @@ namespace DivaModManager.Common.Config
         public Visibility VersionColumnVisible { get; set; } = Visibility.Visible;
         public int? VersionColumnIndex { get; set; } = 3;
         public double? VersionColumnWidth { get; set; }
-        public Visibility SiteColumnVisible { get; set; } = Visibility.Visible;
+        public Visibility SiteColumnVisible { get; set; } = Visibility.Collapsed;
         public int? SiteColumnIndex { get; set; } = 4;
         public double? SiteColumnWidth { get; set; }
         public Visibility CategoryColumnVisible { get; set; } = Visibility.Visible;

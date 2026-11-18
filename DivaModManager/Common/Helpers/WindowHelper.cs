@@ -1,10 +1,13 @@
 ﻿using DivaModManager.Common.MessageWindow;
 using DivaModManager.Features.Debug;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media;
 
 namespace DivaModManager.Common.Helpers
 {
@@ -311,6 +314,55 @@ namespace DivaModManager.Common.Helpers
 
             Logger.WriteLine(string.Join(" ", MeInfo, $"Start.", $"Return:{ret}"), LoggerType.Debug, param: ParamInfo);
             return ret;
+        }
+
+        /// <summary>
+        /// Windowsのデスクトップウィンドウマネージャー(DWM)の描画を呼び出す（Win32 API）
+        /// </summary>
+        /// <param name="hwnd"></param>
+        /// <param name="dwAttribute"></param>
+        /// <param name="pvAttribute"></param>
+        /// <param name="cbAttribute"></param>
+        /// <returns></returns>
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(
+            IntPtr hwnd,
+            int dwAttribute,
+            ref uint pvAttribute,
+            uint cbAttribute
+        );
+
+        public static void SetTitleBarColorFromRGB(IntPtr hwnd, byte r, byte g, byte b)
+        {
+            // COLORREF形式（0x00BBGGRR）
+            uint color = (uint)( r | (g << 8) | (b << 16) );
+
+            // DWMWA_CAPTION_COLOR(Win32 API)
+            DwmSetWindowAttribute(
+                hwnd, 35, ref color, sizeof(uint)
+            );
+        }
+
+        public static void SetTitleBarColorFromBrush(IntPtr hwnd, System.Windows.Media.Brush brush)
+        {
+            if (brush is SolidColorBrush solidBrush)
+            {
+                WindowHelper.SetTitleBarColorFromRGB(
+                    hwnd, 
+                    solidBrush.Color.R, 
+                    solidBrush.Color.G, 
+                    solidBrush.Color.B
+                );
+            }
+            else
+            {
+                WindowHelper.SetTitleBarColorFromRGB(
+                    hwnd,
+                    System.Drawing.Color.White.R,
+                    System.Drawing.Color.White.G,
+                    System.Drawing.Color.White.B
+                );
+            }
         }
     }
 }

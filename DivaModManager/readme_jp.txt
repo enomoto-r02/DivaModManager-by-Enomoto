@@ -1,47 +1,41 @@
 
-DivaModManager by Enomoto v1.3.1.35
+DivaModManager Offline v1.3.1.36 (RC1)
 
 ## 注意 (必ずお読みください)
 
 * 自己責任で利用してください。
 * このプログラムの使用によって何らかの障害が発生した場合でも、作者は一切の責任を負わないものとします。
+* Windows以外のプラットフォームでは非対応です。
 
 ## 動作確認環境
 
-* Windows 11 Home 25H2
+* Windows 11 Home 26H2
 
-## 変更点
+## 特徴
 
-* 過去のバージョンについてはGitHubやGameBananaをご覧ください。
-* 本記載は前回の推奨版(alpha、beta版ではないもの)からの変更点です。
+本ソフトウェアはDivaModManage(TekkaGB氏開発)およびDivaModManage by Enomotoを元にし、
+オンライン接続を有する機能を無くしオフラインで動作させることを目的としたものとなります。
 
-### 内部処理について。
+そのため以下の機能が削除されています。
 
-* 内部処理について、書ききれないほど大幅な見直しを行いました。
+- オンラインを必要とする機能の詳細
+  - 起動時のDivaModLoaderおよびDivaModManager by Enomotoのアップデートチェック
+  - GameBanana Modsタブ、DMA Modsタブの全機能
+  - One-Clickを利用したModインストール機能
+    - 本ツールによるModのダウンロード・解凍・インストール処理は行いません。ただし、One-Clickの設定自体はRust4DIVAや他のModManagerでも参照されているため、設定のON・OFF機能は引き続き提供します。
+  - 初回起動時のDivaModLoader自動インストール
+  - Steamを経由したMM+の起動
+  - 各Modの右クリックメニューからのMod Update機能
 
-### キャッシュ機能を実装し、GameBananaやDivaModArchiveの通信頻度の軽減や読み込みの高速化を行いました。	
+- Modの解凍処理
+  - ドラッグ＆ドロップによるModインストール機能
 
-* 通信速度が遅い場合や「GameBanana」タブを使用する場合、初回動作が以前のバージョンより遅くなることがあります。 また、DivaModManager/cacheフォルダにキャッシュが蓄積されます 。
-* 一度キャッシュが生成されれば、読み込み時間の短縮や過剰なAPIアクセスの抑制が期待できます。 
-* サーバー負荷軽減のため、Modsタブでは常に有効化されています。
-* 現在、プログラムでは以下の保持時間が設定されています。 
-  GameBananaおよびDivaModArchiveのAPIキャッシュ：3時間
-  GameBananaおよびDivaModArchiveの画像キャッシュ：72時間
+- その他
+  - これまでbeta版で実装していたSongタブ、Moduleタブなどの実験的機能
 
-### モジュールタブを仮実装しました。
+また「DivaModManager Offline」を最新版として扱います。
+そのため「DivaModManager by Enomoto」についても環境や外部サービスの状況によっては引き続き一部機能が利用できる場合がありますが、
+今後の積極的な更新・不具合修正・サポートは原則として行いません。
 
-* 使用方法はGitHubをご覧ください。
-* 本機能はMod上級者向けの機能のため、質問等はご遠慮ください。
-
-### エラー報告用テンプレートを同梱しました。
-
-* 再現性の高いエラー発生時、こちらのテンプレートを元に報告していただけると助かります。
-
-### UIを変更しました。
-
-* Steam Deckの画面サイズを考慮しました(Steam DeckかSteam Machine欲しい)
-
-### GitHubスポンサーのメッセージやリンクを追加しました。
-
-* どうぞよろしくお願いします。
+これまで「DivaModManager by Enomoto」をご愛顧いただきありがとうございました。
 

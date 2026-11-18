@@ -149,12 +149,10 @@ namespace DivaModManager.Common.Helpers
                     WorkingDirectory = Global.assemblyLocation
                 };
 
-                using (var proc = Process.Start(psi))
-                {
-                    string output = proc.StandardOutput.ReadToEnd().Trim();
-                    // winepath が空文字を返すときがあるのでチェック
-                    return !string.IsNullOrEmpty(output) ? output : winPath;
-                }
+                using var proc = Process.Start(psi);
+                string output = proc.StandardOutput.ReadToEnd().Trim();
+                // winepath が空文字を返すときがあるのでチェック
+                return !string.IsNullOrEmpty(output) ? output : winPath;
             }
             catch (Exception ex)
             {

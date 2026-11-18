@@ -9,6 +9,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace DivaModManager.Misk
@@ -91,7 +93,7 @@ namespace DivaModManager.Misk
             }
             else
             {
-                PreviewImage.Source = new BitmapImage(new Uri("pack://application:,,,/DivaModManager;component/Assets/preview_enomoto.png"));
+                PreviewImage.Source = new BitmapImage(new Uri("pack://application:,,,/DivaModManager;component/Assets/preview_offline.png"));
                 PreviewImage.Visibility = Visibility.Visible;
             }
             Title = $"{packageName} Changelog";
@@ -199,17 +201,15 @@ namespace DivaModManager.Misk
             {
                 try
                 {
-                    using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"AppEvents\Schemes\Apps\.Default\Notification.Default\.Current"))
+                    using RegistryKey key = Registry.CurrentUser.OpenSubKey(@"AppEvents\Schemes\Apps\.Default\Notification.Default\.Current");
+                    if (key != null)
                     {
-                        if (key != null)
+                        object o = key.GetValue(null); // pass null to get (Default)
+                        if (o != null)
                         {
-                            object o = key.GetValue(null); // pass null to get (Default)
-                            if (o != null)
-                            {
-                                SoundPlayer theSound = new((string)o);
-                                theSound.Play();
-                                found = true;
-                            }
+                            SoundPlayer theSound = new((string)o);
+                            theSound.Play();
+                            found = true;
                         }
                     }
                 }
@@ -218,6 +218,14 @@ namespace DivaModManager.Misk
             }
             if (!found)
                 SystemSounds.Beep.Play(); // consolation prize
+        }
+
+        private void UpdateChangelogBox_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:DivaModManager.Common.Converters"
         Title="Changelog" WindowStartupLocation="CenterScreen"
         Background="#202020" ShowActivated="True" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
-        MinWidth="350" MinHeight="200">
+        MinWidth="350" MinHeight="200"
+        SourceInitialized="UpdateChangelogBox_SourceInitialized">
     <Window.Resources>
         <local:CategoryColorConverter x:Key="CategoryColorConverter"/>
     </Window.Resources>

@@ -33,37 +33,35 @@ namespace DivaModManager.Common.Helpers
             IProgress<DownloadProgress> progress = null, CancellationToken cancellationToken = default)
         {
             // Get the http headers first to examine the content length
-            using (var response = await client.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead))
+            using var response = await client.GetAsync(requestUri, HttpCompletionOption.ResponseHeadersRead);
+            var contentLength = response.Content.Headers.ContentLength;
+
+            using (var download = await response.Content.ReadAsStreamAsync())
             {
-                var contentLength = response.Content.Headers.ContentLength;
 
-                using (var download = await response.Content.ReadAsStreamAsync())
+                // Ignore progress reporting when no progress reporter was 
+                // passed or when the content length is unknown
+                if (progress == null || !contentLength.HasValue)
                 {
-
-                    // Ignore progress reporting when no progress reporter was 
-                    // passed or when the content length is unknown
-                    if (progress == null || !contentLength.HasValue)
-                    {
-                        await download.CopyToAsync(destination);
-                        string msg = $"Could not retrieve the ContentLength of the header.\nSkip size validation after download.";
-                        MessageBox.Show(msg, "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        Logger.WriteLine(msg, LoggerType.Warning);
-                        return;
-                    }
-
-                    // Convert absolute progress (bytes downloaded) into relative progress (0% - 100%)
-                    var relativeProgress = new Progress<long>(totalBytes => progress.Report(new DownloadProgress((float)totalBytes / contentLength.Value, totalBytes, contentLength.Value, fileName)));
-                    // Use extension method to report progress while downloading
-                    await download.CopyToAsync(destination, 81920, relativeProgress, cancellationToken);
-                    progress.Report(new DownloadProgress(1, contentLength.Value, contentLength.Value, fileName));
-                }
-
-                if (contentLength.HasValue && contentLength != destination.Length)
-                {
-                    string msg = $"The file size on the server does not match the size of the downloaded file.\nThere may have been a failure during the download.\n  Server Size: {contentLength}\n  Download Size: {destination.Length}";
+                    await download.CopyToAsync(destination);
+                    string msg = $"Could not retrieve the ContentLength of the header.\nSkip size validation after download.";
                     MessageBox.Show(msg, "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
                     Logger.WriteLine(msg, LoggerType.Warning);
+                    return;
                 }
+
+                // Convert absolute progress (bytes downloaded) into relative progress (0% - 100%)
+                var relativeProgress = new Progress<long>(totalBytes => progress.Report(new DownloadProgress((float)totalBytes / contentLength.Value, totalBytes, contentLength.Value, fileName)));
+                // Use extension method to report progress while downloading
+                await download.CopyToAsync(destination, 81920, relativeProgress, cancellationToken);
+                progress.Report(new DownloadProgress(1, contentLength.Value, contentLength.Value, fileName));
+            }
+
+            if (contentLength.HasValue && contentLength != destination.Length)
+            {
+                string msg = $"The file size on the server does not match the size of the downloaded file.\nThere may have been a failure during the download.\n  Server Size: {contentLength}\n  Download Size: {destination.Length}";
+                MessageBox.Show(msg, "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Logger.WriteLine(msg, LoggerType.Warning);
             }
         }
     }

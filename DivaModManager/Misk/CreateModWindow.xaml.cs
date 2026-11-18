@@ -1,10 +1,13 @@
 ﻿using DivaModManager.Common.Helpers;
 using DivaModManager.Features.Debug;
 using Microsoft.Win32;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using Tomlyn;
 using Tomlyn.Model;
 
@@ -81,6 +84,13 @@ namespace DivaModManager.Misk
                 PreviewBox.Text = dialog.FileName;
             // Bring Create Package window back to foreground after closing dialog
             Activate();
+        }
+        private void CreateModWindow_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

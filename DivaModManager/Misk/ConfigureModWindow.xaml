@@ -5,9 +5,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DivaModManager.Misk"
         mc:Ignorable="d"
-        Title="DivaModManager by Enomoto" WindowStartupLocation="CenterScreen"
+        Title="DivaModManager Offline" WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize" MinWidth="400" MaxWidth="550"
-        Background="#202020" ShowActivated="True" SizeToContent="WidthAndHeight">
+        Background="#202020" ShowActivated="True" SizeToContent="WidthAndHeight"
+        SourceInitialized="ConfigureModWindow_SourceInitialized"
+        >
     <Window.Resources>
         <Style x:Key="ToggleButtonStyle" TargetType="{x:Type ToggleButton}">
             <Setter Property="Template">

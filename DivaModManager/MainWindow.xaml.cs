@@ -20,7 +20,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -31,6 +30,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Tomlyn;
@@ -66,9 +67,7 @@ namespace DivaModManager
         #endregion
 
         private FlowDocument defaultFlow = new();
-        private string defaultText = "Welcome to DivaModManager by Enomoto!\n\n" +
-            "To show metadata here:\nRight Click Row > Configure Mod and add author, version, and/or date fields" +
-            "\nand/or Right Click Row > Fetch Metadata and confirm the GameBanana or DivaModArchive URL of the mod";
+        private string defaultText = "Welcome to DivaModManager Offline!";
         ListSortDirection direction = ListSortDirection.Ascending;
         // Modsフォルダ監視
         private DMMFileSystemWatcher ModsWatcher;
@@ -119,30 +118,32 @@ namespace DivaModManager
 
         #endregion
 
-        public MainWindow(StartupEventArgs e) : this()
-        {
-            this.Title = $"{this.Title} {App.Version}{App.TestVersion}";
-            if (Logger.Mode == Features.Debug.Logger.DEBUG_MODE.DEVELOPER)
-            {
-                this.DebugTabItem.Header = $"Developer";
-                DebugTabItem.Visibility = Visibility.Visible;
-                this.Title += $" (Developer)";
-            }
-            else if (Logger.Mode == Features.Debug.Logger.DEBUG_MODE.DEBUG)
-            {
-                this.DebugTabItem.Header = $"Debug";
-                DebugTabItem.Visibility = Visibility.Visible;
-                this.Title += $" (Debug)";
-            }
-            else
-            {
-                DebugTabItem.Visibility = Visibility.Hidden;
-            }
-        }
+        //public MainWindow(StartupEventArgs e) : this()
+        //{
+        //    this.Title = $"{this.Title} {App.Version}{App.TestVersion}";
+        //    if (Logger.Mode == Features.Debug.Logger.DEBUG_MODE.DEVELOPER)
+        //    {
+        //        this.DebugTabItem.Header = $"Developer";
+        //        DebugTabItem.Visibility = Visibility.Visible;
+        //        this.Title += $" (Developer)";
+        //    }
+        //    else if (Logger.Mode == Features.Debug.Logger.DEBUG_MODE.DEBUG)
+        //    {
+        //        this.DebugTabItem.Header = $"Debug";
+        //        DebugTabItem.Visibility = Visibility.Visible;
+        //        this.Title += $" (Debug)";
+        //    }
+        //    else
+        //    {
+        //        DebugTabItem.Visibility = Visibility.Hidden;
+        //    }
+        //}
 
         public MainWindow([CallerMemberName] string caller = "")
         {
             InitializeComponent();
+
+            this.Title = $"{this.Title} {App.Version} {App.TestVersion}";
 
             string MeInfo = Logger.GetMeInfo(new StackFrame());
             string ParamInfo = $"caller:{caller}, id:{Thread.CurrentThread.ManagedThreadId}";
@@ -152,7 +153,7 @@ namespace DivaModManager
                 Global.WindowLogger = new WindowLogger(ConsoleWindow);
 
                 Logger.WriteLine(string.Join(" ", $"{MeInfo}", "Start."), LoggerType.Debug, param: ParamInfo);
-                Logger.WriteLine($"DivaModManager by Enomoto v{App.Version}{App.TestVersion} Loading...", LoggerType.Info);
+                Logger.WriteLine($"DivaModManager Offline {App.Version} {App.TestVersion} Loading...", LoggerType.Info);
 
                 IsEnabledControls(false);
 
@@ -214,13 +215,13 @@ namespace DivaModManager
                 ModGrid.Columns[(int)Column.Priority].Visibility = (Visibility)Global.ConfigJson.PriorityColumnVisible;
                 ModGrid.Columns[(int)Column.Name].Visibility = (Visibility)Global.ConfigJson.NameColumnVisible;
                 ModGrid.Columns[(int)Column.Version].Visibility = (Visibility)Global.ConfigJson.VersionColumnVisible;
-                ModGrid.Columns[(int)Column.Site].Visibility = (Visibility)Global.ConfigJson.SiteColumnVisible;
+                ModGrid.Columns[(int)Column.Site].Visibility = Visibility.Collapsed;
                 ModGrid.Columns[(int)Column.Category].Visibility = (Visibility)Global.ConfigJson.CategoryColumnVisible;
                 ModGrid.Columns[(int)Column.Size].Visibility = (Visibility)Global.ConfigJson.SizeColumnVisible;
                 ModGrid.Columns[(int)Column.Note].Visibility = (Visibility)Global.ConfigJson.NoteColumnVisible;
 
-                GBCacheUseCheckBox.IsChecked = Global.ConfigJson.GBCacheUse;
-                DMACacheUseCheckBox.IsChecked = Global.ConfigJson.DMACacheUse;
+                //GBCacheUseCheckBox.IsChecked = Global.ConfigJson.GBCacheUse;
+                //DMACacheUseCheckBox.IsChecked = Global.ConfigJson.DMACacheUse;
 
                 Global.games = new List<string>();
 
@@ -268,7 +269,7 @@ namespace DivaModManager
 
                 defaultFlow.Blocks.Add(ConvertToFlowParagraph(defaultText));
                 DescriptionWindow.Document = defaultFlow;
-                var bitmap = new BitmapImage(new Uri("pack://application:,,,/DivaModManager;component/Assets/preview_enomoto.png"));
+                var bitmap = new BitmapImage(new Uri("pack://application:,,,/DivaModManager;component/Assets/preview_offline.png"));
                 ImageBehavior.SetAnimatedSource(Preview, bitmap);
                 ImageBehavior.SetAnimatedSource(PreviewBG, null);
 
@@ -318,17 +319,17 @@ namespace DivaModManager
             Logger.WriteLine(string.Join(" ", MeInfo, $"Start."), LoggerType.Debug, param: ParamInfo);
 
             await App.Current.Dispatcher.InvokeAsync(() => OnFirstOpenAsync());
-            if (!Global.IsWine && Global.ConfigToml.DivaModManagerUpdateCheck)
-            {
-                Logger.WriteLine("Checking for DivaModManager by Enomoto update...", LoggerType.Info);
-                if (await DMMUpdater.CheckForDMMUpdate(new CancellationTokenSource()))
-                    Close();
-            }
-            if (!Global.IsWine && Global.ConfigToml.DivaModLoaderUpdateCheck)
-            {
-                Logger.WriteLine("Checking for DivaModLoader update...", LoggerType.Info);
-                var ret = await DMLUpdater.CheckForDMLUpdate(new CancellationTokenSource());
-            }
+            //if (!Global.IsWine && Global.ConfigToml.DivaModManagerUpdateCheck)
+            //{
+            //    Logger.WriteLine("Checking for DivaModManager Offline update...", LoggerType.Info);
+            //    if (await DMMUpdater.CheckForDMMUpdate(new CancellationTokenSource()))
+            //        Close();
+            //}
+            //if (!Global.IsWine && Global.ConfigToml.DivaModLoaderUpdateCheck)
+            //{
+            //    Logger.WriteLine("Checking for DivaModLoader update...", LoggerType.Info);
+            //    var ret = await DMLUpdater.CheckForDMLUpdate(new CancellationTokenSource());
+            //}
 
             CheckTemporaryDirectorySize();
 
@@ -344,7 +345,7 @@ namespace DivaModManager
                 await RefreshAsync();
             });
 
-            Logger.WriteLine($"DivaModManager by Enomoto v{App.Version}{App.TestVersion} Loaded!", LoggerType.Info);
+            Logger.WriteLine($"DivaModManager Offline {App.Version} {App.TestVersion} Loaded!", LoggerType.Info);
 
             // セットアップが完了していない場合は次のステップを表示
             if (string.IsNullOrEmpty(Global.ConfigJson.Configs[Global.ConfigJson.CurrentGame].Launcher))
@@ -353,7 +354,8 @@ namespace DivaModManager
             }
             else if (!Global.ConfigJson.CurrentConfig.FirstOpen)
             {
-                Logger.WriteLine($"Setup is not yet complete because the DivaModLoader files is missing. \"{CoreUpdateButton.Content}\" Button to install DivaModLoader!", LoggerType.Warning);
+                //Logger.WriteLine($"Setup is not yet complete because the DivaModLoader files is missing. \"{CoreUpdateButton.Content}\" Button to install DivaModLoader!", LoggerType.Warning);
+                Logger.WriteLine($"Setup is not yet complete because the DivaModLoader files is missing. Please place DivaModLoader in the designated location! (This process is not automated in DivaModManager Offline)", LoggerType.Warning);
             }
             else if (Global.ConfigJson.IsNew)
             {
@@ -361,7 +363,8 @@ namespace DivaModManager
             }
             else if (Global.ModList_All.Count == 0)
             {
-                Logger.WriteLine($"Click on the \"{GBModBrowserTab.Header}\" Tab or \"{DMAModBrowserTab.Header}\" Tab or Drag and drop local mod to install the mod and Play DivaMegaMix to push {LaunchButton.Content} Button!", LoggerType.Info);
+                //Logger.WriteLine($"Click on the \"{GBModBrowserTab.Header}\" Tab or \"{DMAModBrowserTab.Header}\" Tab or Drag and drop local mod to install the mod and Play DivaMegaMix to push {LaunchButton.Content} Button!", LoggerType.Info);
+                Logger.WriteLine($"Install the mod and Play DivaMegaMix+ to push {LaunchButton.Content} Button!", LoggerType.Info);
             }
 
             Logger.WriteLine(string.Join(" ", MeInfo, $"End."), LoggerType.Debug, param: ParamInfo);
@@ -653,16 +656,21 @@ namespace DivaModManager
             {
                 infos.Add($"DivaModLoader(nothing)");
             }
-            infos.Add($"DivaModManager by Enomoto v{App.Version}{App.TestVersion}");
+            infos.Add($"DivaModManager Offline {App.Version} {App.TestVersion}");
 
             if (Global.ConfigJson.CurrentConfig.FirstOpen && totalCount > 0)
             {
                 infos.Add($"{enabledCount}/{totalCount} mods");
             }
 
+
             InfoText = string.Join("\n", infos);
 
             Logger.WriteLine(string.Join(" ", MeInfo, $"End."), LoggerType.Debug, param: ParamInfo);
+        }
+        private void ModManagerTab_Selected(object sender, RoutedEventArgs e)
+        {
+            IsEnabledControls(true);
         }
 
         /// <summary>
@@ -1271,7 +1279,7 @@ namespace DivaModManager
                 //await ModUpdater.CheckForUpdates(Global.config.Configs[Global.config.CurrentGame].ModsFolder, this, false);
 
                 // Update Checkボタンなら設定ファイルを参照しない
-                Logger.WriteLine("Checking for DivaModManager by Enomoto update...", LoggerType.Info);
+                Logger.WriteLine("Checking for DivaModManager Offline update...", LoggerType.Info);
                 if (await DMMUpdater.CheckForDMMUpdate(new CancellationTokenSource()))
                     Close();    // DMMeDownloadで展開、手動更新のためCloseしない
                 Logger.WriteLine($"Checking for DivaModLoader update...", LoggerType.Info);
@@ -1391,29 +1399,33 @@ namespace DivaModManager
                     if (metadata.submitter != null)
                     {
                         para.Inlines.Add($"Submitter: ");
-                        if (metadata.avi != null && metadata.avi.ToString().Length > 0)
-                        {
-                            BitmapImage bm = ImageCacheManager.GetCachedBitmap(metadata.avi);
-                            Image image = new()
-                            {
-                                Source = bm,
-                                Height = 35
-                            };
-                            para.Inlines.Add(image);
-                            para.Inlines.Add(" ");
-                        }
-                        if (metadata.upic != null && metadata.upic.ToString().Length > 0)
-                        {
-                            BitmapImage bm = ImageCacheManager.GetCachedBitmap(metadata.upic);
-                            Image image = new()
-                            {
-                                Source = bm,
-                                Height = 25
-                            };
-                            para.Inlines.Add(image);
-                        }
-                        else
-                            para.Inlines.Add($"{metadata.submitter}");
+                        //if (metadata.avi != null && metadata.avi.ToString().Length > 0)
+                        //{
+                        //    BitmapImage bm = ImageCacheManager.GetCachedBitmap(metadata.avi);
+                        //    Image image = new()
+                        //    {
+                        //        Source = bm,
+                        //        Height = 35
+                        //    };
+                        //    para.Inlines.Add(image);
+                        //    para.Inlines.Add(" ");
+                        //}
+                        //if (metadata.upic != null && metadata.upic.ToString().Length > 0)
+                        //{
+                        //    BitmapImage bm = ImageCacheManager.GetCachedBitmap(metadata.upic);
+                        //    Image image = new()
+                        //    {
+                        //        Source = bm,
+                        //        Height = 25
+                        //    };
+                        //    para.Inlines.Add(image);
+                        //}
+                        //else
+                        //{
+                        //    para.Inlines.Add($"{metadata.submitter}");
+                        //}
+                        para.Inlines.Add($"{metadata.submitter}");
+
                         DescriptionWindow.Document.Blocks.Add(para);
                     }
                 }
@@ -1435,16 +1447,16 @@ namespace DivaModManager
                     text = string.Empty;
                     para = new Paragraph();
                     para.Inlines.Add("Category: ");
-                    if (metadata.caticon != null && metadata.caticon.ToString().Length > 0)
-                    {
-                        BitmapImage bm = ImageCacheManager.GetCachedBitmap(metadata.caticon);
-                        Image image = new()
-                        {
-                            Source = bm,
-                            Width = 20
-                        };
-                        para.Inlines.Add(image);
-                    }
+                    //if (metadata.caticon != null && metadata.caticon.ToString().Length > 0)
+                    //{
+                    //    BitmapImage bm = ImageCacheManager.GetCachedBitmap(metadata.caticon);
+                    //    Image image = new()
+                    //    {
+                    //        Source = bm,
+                    //        Width = 20
+                    //    };
+                    //    para.Inlines.Add(image);
+                    //}
                     para.Inlines.Add($" {metadata.cat}");
                     DescriptionWindow.Document.Blocks.Add(para);
                 }
@@ -1463,15 +1475,15 @@ namespace DivaModManager
                     DescriptionWindow.Document.Blocks.Add(init);
                 }
                 // メタデータ画像をバックグラウンドでキャッシュ（次回選択時に即表示）
-                if (metadata != null)
-                {
-                    if (metadata.avi != null && metadata.avi.ToString().Length > 0)
-                        _ = ImageCacheManager.PreCacheAsync(metadata.avi, -1);
-                    if (metadata.upic != null && metadata.upic.ToString().Length > 0)
-                        _ = ImageCacheManager.PreCacheAsync(metadata.upic, -1);
-                    if (metadata.caticon != null && metadata.caticon.ToString().Length > 0)
-                        _ = ImageCacheManager.PreCacheAsync(metadata.caticon, -1);
-                }
+                //if (metadata != null)
+                //{
+                //    if (metadata.avi != null && metadata.avi.ToString().Length > 0)
+                //        _ = ImageCacheManager.PreCacheAsync(metadata.avi, -1);
+                //    if (metadata.upic != null && metadata.upic.ToString().Length > 0)
+                //        _ = ImageCacheManager.PreCacheAsync(metadata.upic, -1);
+                //    if (metadata.caticon != null && metadata.caticon.ToString().Length > 0)
+                //        _ = ImageCacheManager.PreCacheAsync(metadata.caticon, -1);
+                //}
                 if (previewFiles != null && previewFiles.Count > 0)
                 {
                     try
@@ -1504,11 +1516,11 @@ namespace DivaModManager
                         Logger.WriteLine($"Invalid URI format for image path '{previewFiles[0]}': {ex.Message}", LoggerType.Error);
                         SetDefaultPreviewImage();
                     }
-                    catch (FileNotFoundException) // UriSource でもファイルが見つからない場合
-                    {
-                        Logger.WriteLine($"Preview file not found (UriSource): '{previewFiles[0]}'", LoggerType.Warning);
-                        SetDefaultPreviewImage();
-                    }
+                    //catch (FileNotFoundException) // UriSource でもファイルが見つからない場合
+                    //{
+                    //    Logger.WriteLine($"Preview file not found (UriSource): '{previewFiles[0]}'", LoggerType.Warning);
+                    //    SetDefaultPreviewImage();
+                    //}
                     catch (IOException ex) // ファイル読み込み中のIOエラー
                     {
                         Logger.WriteLine($"IO error loading preview image from UriSource '{previewFiles[0]}': {ex.Message}", LoggerType.Error);
@@ -1722,7 +1734,7 @@ namespace DivaModManager
         {
             try
             {
-                var bitmap = new BitmapImage(new Uri("pack://application:,,,/DivaModManager;component/Assets/preview_enomoto.png"));
+                var bitmap = new BitmapImage(new Uri("pack://application:,,,/DivaModManager;component/Assets/preview_offline.png"));
                 // if (bitmap.CanFreeze) bitmap.Freeze();
                 ImageBehavior.SetAnimatedSource(Preview, bitmap);
                 ImageBehavior.SetAnimatedSource(PreviewBG, null); // BG はクリア
@@ -1871,965 +1883,950 @@ namespace DivaModManager
             }
         }
 
-        private int imageCounter;
-        private int imageCount;
+        //private int imageCounter;
+        //private int imageCount;
 
         private async void MoreInfo_Click(object sender, RoutedEventArgs e)
         {
-            GBHomepageButton.Content = $"{(GBTypeBox.SelectedValue as ComboBoxItem).Content.ToString().Trim().TrimEnd('s')} Page";
-            Button button = sender as Button;
-            var item = button.DataContext as GameBananaRecord;
-            if (item.IsNsfw)
-            {
-                ExplicitWindow explicitWindow = new(WindowList.MessageString(80));
-                explicitWindow.ShowDialog();
-                if (!explicitWindow.YesNo)
-                {
-                    return;
-                }
-            }
-            if (item.IsSpoiler)
-            {
-                ExplicitWindow explicitWindow = new(WindowList.MessageString(81));
-                explicitWindow.ShowDialog();
-                if (!explicitWindow.YesNo)
-                {
-                    return;
-                }
-            }
+            //    GBHomepageButton.Content = $"{(GBTypeBox.SelectedValue as ComboBoxItem).Content.ToString().Trim().TrimEnd('s')} Page";
+            //    Button button = sender as Button;
+            //    var item = button.DataContext as GameBananaRecord;
+            //    if (item.IsNsfw)
+            //    {
+            //        ExplicitWindow explicitWindow = new(WindowList.MessageString(80));
+            //        explicitWindow.ShowDialog();
+            //        if (!explicitWindow.YesNo)
+            //        {
+            //            return;
+            //        }
+            //    }
+            //    if (item.IsSpoiler)
+            //    {
+            //        ExplicitWindow explicitWindow = new(WindowList.MessageString(81));
+            //        explicitWindow.ShowDialog();
+            //        if (!explicitWindow.YesNo)
+            //        {
+            //            return;
+            //        }
+            //    }
 
-            if (item.Compatible)
-                GBDownloadButton.Visibility = Visibility.Visible;
-            else
-                GBDownloadButton.Visibility = Visibility.Collapsed;
-            if (item.HasAltLinks)
-                GBAltButton.Visibility = Visibility.Visible;
-            else
-                GBAltButton.Visibility = Visibility.Collapsed;
-            GBDescPanel.DataContext = button.DataContext;
-            GBMediaPanel.DataContext = button.DataContext;
-            GBDescText.ScrollToHome();
-            var text = "";
-            text += item.ConvertedText;
-            GBDescText.Document = ConvertToFlowDocument(text);
-            GBImageLeft.IsEnabled = true;
-            GBImageRight.IsEnabled = true;
-            GBBigImageLeft.IsEnabled = true;
-            GBBigImageRight.IsEnabled = true;
-            imageCount = item.Media.Where(x => x.Type == "image").ToList().Count;
-            imageCounter = 0;
-            if (imageCount > 0)
-            {
-                Grid.SetColumnSpan(GBDescText, 1);
-                GBImagePanel.Visibility = Visibility.Visible;
-                var image = await ImageCacheManager.GetCachedBitmapAsync(new Uri($"{item.Media[imageCounter].Base}/{item.Media[imageCounter].File}"), GB_IMAGE_CACHE_HOURS);
-                GBScreenshot.Source = image;
-                GBBigScreenshot.Source = image;
-                GBCaptionText.Text = item.Media[imageCounter].Caption;
-                GBBigCaptionText.Text = item.Media[imageCounter].Caption;
-                if (!string.IsNullOrEmpty(GBCaptionText.Text))
-                {
-                    GBBigCaptionText.Visibility = Visibility.Visible;
-                    GBCaptionText.Visibility = Visibility.Visible;
-                }
-                else
-                {
-                    GBBigCaptionText.Visibility = Visibility.Collapsed;
-                    GBCaptionText.Visibility = Visibility.Collapsed;
-                }
-            }
-            else
-            {
-                Grid.SetColumnSpan(GBDescText, 2);
-                GBImagePanel.Visibility = Visibility.Collapsed;
-            }
-            if (imageCount == 1)
-            {
-                GBImageLeft.IsEnabled = false;
-                GBImageRight.IsEnabled = false;
-                GBBigImageLeft.IsEnabled = false;
-                GBBigImageRight.IsEnabled = false;
-            }
-
-            GBDescPanel.Visibility = Visibility.Visible;
+            //    if (item.Compatible)
+            //        GBDownloadButton.Visibility = Visibility.Visible;
+            //    else
+            //        GBDownloadButton.Visibility = Visibility.Collapsed;
+            //    if (item.HasAltLinks)
+            //        GBAltButton.Visibility = Visibility.Visible;
+            //    else
+            //        GBAltButton.Visibility = Visibility.Collapsed;
+            //    GBDescPanel.DataContext = button.DataContext;
+            //    GBMediaPanel.DataContext = button.DataContext;
+            //    GBDescText.ScrollToHome();
+            //    var text = "";
+            //    text += item.ConvertedText;
+            //    GBDescText.Document = ConvertToFlowDocument(text);
+            //    GBImageLeft.IsEnabled = true;
+            //    GBImageRight.IsEnabled = true;
+            //    GBBigImageLeft.IsEnabled = true;
+            //    GBBigImageRight.IsEnabled = true;
+            //    imageCount = item.Media.Where(x => x.Type == "image").ToList().Count;
+            //    imageCounter = 0;
+            //    if (imageCount > 0)
+            //    {
+            //        Grid.SetColumnSpan(GBDescText, 1);
+            //        GBImagePanel.Visibility = Visibility.Visible;
+            //        var image = await ImageCacheManager.GetCachedBitmapAsync(new Uri($"{item.Media[imageCounter].Base}/{item.Media[imageCounter].File}"), GB_IMAGE_CACHE_HOURS);
+            //        GBScreenshot.Source = image;
+            //        GBBigScreenshot.Source = image;
+            //        GBCaptionText.Text = item.Media[imageCounter].Caption;
+            //        GBBigCaptionText.Text = item.Media[imageCounter].Caption;
+            //        if (!string.IsNullOrEmpty(GBCaptionText.Text))
+            //        {
+            //            GBBigCaptionText.Visibility = Visibility.Visible;
+            //            GBCaptionText.Visibility = Visibility.Visible;
+            //        }
+            //        else
+            //        {
+            //            GBBigCaptionText.Visibility = Visibility.Collapsed;
+            //            GBCaptionText.Visibility = Visibility.Collapsed;
+            //        }
+            //    }
+            //    else
+            //    {
+            //        Grid.SetColumnSpan(GBDescText, 2);
+            //        GBImagePanel.Visibility = Visibility.Collapsed;
+            //    }
+            //    if (imageCount == 1)
+            //    {
+            //        GBImageLeft.IsEnabled = false;
+            //        GBImageRight.IsEnabled = false;
+            //        GBBigImageLeft.IsEnabled = false;
+            //        GBBigImageRight.IsEnabled = false;
+            //    }
+            //    GBDescPanel.Visibility = Visibility.Visible;
         }
         private async void DMAMoreInfo_Click(object sender, RoutedEventArgs e)
         {
-            var btn = (Button)e.Source;
-            var post = (DivaModArchivePost)btn.DataContext;
-            if (post.Explicit)
-            {
-                ExplicitWindow explicitWindow = new(post.Explicit_Reason);
-                explicitWindow.ShowDialog();
-                if (!explicitWindow.YesNo)
-                {
-                    return;
-                }
-            }
+            //    var btn = (Button)e.Source;
+            //    var post = (DivaModArchivePost)btn.DataContext;
+            //    if (post.Explicit)
+            //    {
+            //        ExplicitWindow explicitWindow = new(post.Explicit_Reason);
+            //        explicitWindow.ShowDialog();
+            //        if (!explicitWindow.YesNo)
+            //        {
+            //            return;
+            //        }
+            //    }
+            //    DMAHomepageButton.Content = $"Mod Page";
+            //    Button button = sender as Button;
+            //    var item = button.DataContext as DivaModArchivePost;
+            //    DMADescPanel.DataContext = button.DataContext;
+            //    DMAMediaPanel.DataContext = button.DataContext;
+            //    DMADescText.ScrollToHome();
+            //    var text = "";
+            //    text += item.Text;
+            //    DMADescText.Document = ConvertToFlowDocument(text);
+            //    DMAImageLeft.IsEnabled = true;
+            //    DMAImageRight.IsEnabled = true;
+            //    DMABigImageLeft.IsEnabled = true;
+            //    DMABigImageRight.IsEnabled = true;
+            //    imageCount = item.Images.Count;
+            //    imageCounter = 0;
+            //    if (imageCount > 0)
+            //    {
+            //        Grid.SetColumnSpan(DMADescText, 1);
+            //        DMAImagePanel.Visibility = Visibility.Visible;
+            //        var image = await ImageCacheManager.GetCachedBitmapAsync(item.Images[imageCounter], DMA_IMAGE_CACHE_HOURS);
+            //        DMAScreenshot.Source = image;
+            //        DMABigScreenshot.Source = image;
+            //    }
+            //    else
+            //    {
+            //        Grid.SetColumnSpan(DMADescText, 2);
+            //        DMAImagePanel.Visibility = Visibility.Collapsed;
+            //    }
+            //    if (imageCount == 1)
+            //    {
+            //        DMAImageLeft.IsEnabled = false;
+            //        DMAImageRight.IsEnabled = false;
+            //        DMABigImageLeft.IsEnabled = false;
+            //        DMABigImageRight.IsEnabled = false;
+            //    }
+            //    DMADescPanel.Visibility = Visibility.Visible;
+        }
+        //private void DMACloseDesc_Click(object sender, RoutedEventArgs e)
+        //{
+        //    DMADescPanel.Visibility = Visibility.Collapsed;
+        //}
+        //private void GBCloseDesc_Click(object sender, RoutedEventArgs e)
+        //{
+        //    GBDescPanel.Visibility = Visibility.Collapsed;
+        //}
+        //private void DMACloseMedia_Click(object sender, RoutedEventArgs e)
+        //{
+        //    DMAMediaPanel.Visibility = Visibility.Collapsed;
+        //}
+        //private void GBCloseMedia_Click(object sender, RoutedEventArgs e)
+        //{
+        //    GBMediaPanel.Visibility = Visibility.Collapsed;
+        //}
+        //private void DMAImage_Click(object sender, RoutedEventArgs e)
+        //{
+        //    DMAMediaPanel.Visibility = Visibility.Visible;
+        //}
+        //private void GBImage_Click(object sender, RoutedEventArgs e)
+        //{
+        //    GBMediaPanel.Visibility = Visibility.Visible;
+        //}
+        //private async void DMAImageLeft_Click(object sender, RoutedEventArgs e)
+        //{
+        //    Button button = sender as Button;
+        //    var item = button.DataContext as DivaModArchivePost;
+        //    if (--imageCounter == -1)
+        //        imageCounter = imageCount - 1;
+        //    var image = await ImageCacheManager.GetCachedBitmapAsync(item.Images[imageCounter], DMA_IMAGE_CACHE_HOURS);
+        //    DMAScreenshot.Source = image;
+        //    DMABigScreenshot.Source = image;
+        //}
+        //private async void GBImageLeft_Click(object sender, RoutedEventArgs e)
+        //{
+        //    Button button = sender as Button;
+        //    var item = button.DataContext as GameBananaRecord;
+        //    if (--imageCounter == -1)
+        //        imageCounter = imageCount - 1;
+        //    var image = await ImageCacheManager.GetCachedBitmapAsync(new Uri($"{item.Media[imageCounter].Base}/{item.Media[imageCounter].File}"), GB_IMAGE_CACHE_HOURS);
+        //    GBScreenshot.Source = image;
+        //    GBCaptionText.Text = item.Media[imageCounter].Caption;
+        //    GBBigScreenshot.Source = image;
+        //    GBBigCaptionText.Text = item.Media[imageCounter].Caption;
+        //    if (!string.IsNullOrEmpty(GBCaptionText.Text))
+        //    {
+        //        GBBigCaptionText.Visibility = Visibility.Visible;
+        //        GBCaptionText.Visibility = Visibility.Visible;
+        //    }
+        //    else
+        //    {
+        //        GBBigCaptionText.Visibility = Visibility.Collapsed;
+        //        GBCaptionText.Visibility = Visibility.Collapsed;
+        //    }
+        //}
+        //private async void DMAImageRight_Click(object sender, RoutedEventArgs e)
+        //{
+        //    Button button = sender as Button;
+        //    var item = button.DataContext as DivaModArchivePost;
+        //    if (++imageCounter == imageCount)
+        //        imageCounter = 0;
+        //    var image = await ImageCacheManager.GetCachedBitmapAsync(item.Images[imageCounter], DMA_IMAGE_CACHE_HOURS);
+        //    DMAScreenshot.Source = image;
+        //    DMABigScreenshot.Source = image;
+        //}
+        //private async void GBImageRight_Click(object sender, RoutedEventArgs e)
+        //{
+        //    Button button = sender as Button;
+        //    var item = button.DataContext as GameBananaRecord;
+        //    if (++imageCounter == imageCount)
+        //        imageCounter = 0;
+        //    var image = await ImageCacheManager.GetCachedBitmapAsync(new Uri($"{item.Media[imageCounter].Base}/{item.Media[imageCounter].File}"), GB_IMAGE_CACHE_HOURS);
+        //    GBScreenshot.Source = image;
+        //    GBCaptionText.Text = item.Media[imageCounter].Caption;
+        //    GBBigScreenshot.Source = image;
+        //    GBBigCaptionText.Text = item.Media[imageCounter].Caption;
+        //    if (!string.IsNullOrEmpty(GBCaptionText.Text))
+        //    {
+        //        GBBigCaptionText.Visibility = Visibility.Visible;
+        //        GBCaptionText.Visibility = Visibility.Visible;
+        //    }
+        //    else
+        //    {
+        //        GBBigCaptionText.Visibility = Visibility.Collapsed;
+        //        GBCaptionText.Visibility = Visibility.Collapsed;
+        //    }
+        //}
+        //private static bool selected = false;
+        //private static Dictionary<GameFilter, Dictionary<Features.Feed.TypeFilter, List<GameBananaCategory>>> cats = new();
+        //private static readonly List<GameBananaCategory> All = new GameBananaCategory[]
+        //{
+        //    new()
+        //    {
+        //        Name = "All",
+        //        ID = null
+        //    }
+        //}.ToList();
+        //private static readonly List<GameBananaCategory> None = new GameBananaCategory[]
+        //{
+        //    new()
+        //    {
+        //        Name = "- - -",
+        //        ID = null
+        //    }
+        //}.ToList();
+        //private async void InitializeGBBrowser()
+        //{
+        //    await Dispatcher.InvokeAsync(async () =>
+        //    {
+        //        GBLoadingBar.Visibility = Visibility.Visible;
+        //        GBErrorPanel.Visibility = Visibility.Collapsed;
+        //        GBBrowserRefreshButton.Visibility = Visibility.Collapsed;
+        //    });
+        //    var gameIDS = new string[] { Global.GAME_ID };
+        //    var types = new string[] { "Mod", "Wip", "Sound" };
+        //    var gameCounter = 0;
+        //    try
+        //    {
+        //        foreach (var gameID in gameIDS)
+        //        {
+        //            var counter = 0;
+        //            double totalPages = 0;
+        //            var perPage = 5;
+        //            foreach (var type in types)
+        //            {
+        //                var requestUrl = $"https://gamebanana.com/apiv4/{type}Category/ByGame?_aGameRowIds[]={gameID}&_sRecordSchema=Custom" +
+        //                    $"&_csvProperties=_idRow,_sName,_sProfileUrl,_sIconUrl,_idParentCategoryRow&_nPerpage={perPage}";
+        //                string responseString = "";
+        //                HttpResponseMessage responseMessage = null;
+        //                try
+        //                {
+        //                    responseMessage = await Global.GBclient.GetAsync(requestUrl);
+        //                    responseMessage.EnsureSuccessStatusCode(); // これで 2xx 以外は HttpRequestException をスロー
+        //                    responseString = await responseMessage.Content.ReadAsStringAsync();
+        //                    responseString = Regex.Replace(responseString, @"""(\d+)""", @"$1");
+        //                    var numRecords = responseMessage.GetHeader("X-GbApi-Metadata_nRecordCount");
+        //                    if (numRecords != -1)
+        //                    {
+        //                        totalPages = Math.Ceiling(numRecords / perPage);
+        //                    }
+        //                }
+        //                catch (HttpRequestException ex)
+        //                {
+        //                    string errorMsg = $"Failed to fetch category data ({type} for game {gameID}).";
+        //                    HandleHttpRequestError(ex, responseMessage, errorMsg);
+        //                    return;
+        //                }
+        //                catch (TaskCanceledException ex) // タイムアウトなど
+        //                {
+        //                    Logger.WriteLine($"Category fetch cancelled or timed out ({type} for game {gameID}): {ex.Message}", LoggerType.Warning);
+        //                    ShowBrowserError("The request timed out or was canceled.");
+        //                    return;
+        //                }
+        //                catch (Exception ex)
+        //                {
+        //                    Logger.WriteLine($"Unexpected error fetching category data ({type} for game {gameID}): {ex}", LoggerType.Error);
+        //                    ShowBrowserError($"An unexpected error occurred: {ex.Message}");
+        //                    return;
+        //                }
+        //                List<GameBananaCategory> response = null;
+        //                try
+        //                {
+        //                    response = JsonSerializer.Deserialize<List<GameBananaCategory>>(responseString);
+        //                    if (response == null) throw new JsonException("Deserialization resulted in null.");
+        //                }
+        //                catch (JsonException ex)
+        //                {
+        //                    Logger.WriteLine($"Error parsing category JSON ({type} for game {gameID}): {ex.Message}", LoggerType.Error);
+        //                    ShowBrowserError("Failed to parse category data from GameBanana.");
+        //                    return;
+        //                }
+        //                catch (Exception ex) // Regex.Replace など他の箇所の例外
+        //                {
+        //                    Logger.WriteLine($"Error processing category data ({type} for game {gameID}): {ex}", LoggerType.Error);
+        //                    ShowBrowserError($"An unexpected error occurred while processing category data: {ex.Message}");
+        //                    return;
+        //                }
+        //                if (!cats.ContainsKey((GameFilter)gameCounter))
+        //                    cats.Add((GameFilter)gameCounter, new Dictionary<Features.Feed.TypeFilter, List<GameBananaCategory>>());
+        //                if (!cats[(GameFilter)gameCounter].ContainsKey((Features.Feed.TypeFilter)counter))
+        //                    cats[(GameFilter)gameCounter].Add((Features.Feed.TypeFilter)counter, response);
+        //                if (totalPages > 1)
+        //                {
+        //                    for (double i = 2; i <= totalPages; i++)
+        //                    {
+        //                        var requestUrlPage = $"{requestUrl}&_nPage={i}";
+        //                        try
+        //                        {
+        //                            responseString = await Global.GBclient.GetStringAsync(requestUrlPage);
+        //                            responseString = Regex.Replace(responseString, @"""(\d+)""", @"$1");
+        //                        }
+        //                        catch (HttpRequestException ex)
+        //                        {
+        //                            GBLoadingBar.Visibility = Visibility.Collapsed;
+        //                            GBErrorPanel.Visibility = Visibility.Visible;
+        //                            GBBrowserRefreshButton.Visibility = Visibility.Visible;
+        //                            GBBrowserMessage.Text = Regex.Match(ex.Message, @"\d+").Value switch
+        //                            {
+        //                                "443" => "Your internet connection is down.",
+        //                                "500" or "503" or "504" => "GameBanana's servers are down.",
+        //                                _ => ex.Message,
+        //                            };
+        //                            return;
+        //                        }
+        //                        catch (Exception ex)
+        //                        {
+        //                            GBLoadingBar.Visibility = Visibility.Collapsed;
+        //                            GBErrorPanel.Visibility = Visibility.Visible;
+        //                            GBBrowserRefreshButton.Visibility = Visibility.Visible;
+        //                            GBBrowserMessage.Text = ex.Message;
+        //                            return;
+        //                        }
+        //                        try
+        //                        {
+        //                            response = JsonSerializer.Deserialize<List<GameBananaCategory>>(responseString);
+        //                        }
+        //                        catch (Exception)
+        //                        {
+        //                            GBLoadingBar.Visibility = Visibility.Collapsed;
+        //                            GBErrorPanel.Visibility = Visibility.Visible;
+        //                            GBBrowserRefreshButton.Visibility = Visibility.Visible;
+        //                            GBBrowserMessage.Text = "Uh oh! Something went wrong while deserializing the categories...";
+        //                            return;
+        //                        }
+        //                        cats[(GameFilter)gameCounter][(Features.Feed.TypeFilter)counter] = cats[(GameFilter)gameCounter][(Features.Feed.TypeFilter)counter].Concat(response).ToList();
+        //                    }
+        //                }
+        //                counter++;
+        //            }
+        //            gameCounter++;
+        //        }
 
-            DMAHomepageButton.Content = $"Mod Page";
-            Button button = sender as Button;
-            var item = button.DataContext as DivaModArchivePost;
-            DMADescPanel.DataContext = button.DataContext;
-            DMAMediaPanel.DataContext = button.DataContext;
-            DMADescText.ScrollToHome();
-            var text = "";
-            text += item.Text;
-            DMADescText.Document = ConvertToFlowDocument(text);
-            DMAImageLeft.IsEnabled = true;
-            DMAImageRight.IsEnabled = true;
-            DMABigImageLeft.IsEnabled = true;
-            DMABigImageRight.IsEnabled = true;
-            imageCount = item.Images.Count;
-            imageCounter = 0;
-            if (imageCount > 0)
-            {
-                Grid.SetColumnSpan(DMADescText, 1);
-                DMAImagePanel.Visibility = Visibility.Visible;
-                var image = await ImageCacheManager.GetCachedBitmapAsync(item.Images[imageCounter], DMA_IMAGE_CACHE_HOURS);
-                DMAScreenshot.Source = image;
-                DMABigScreenshot.Source = image;
-            }
-            else
-            {
-                Grid.SetColumnSpan(DMADescText, 2);
-                DMAImagePanel.Visibility = Visibility.Collapsed;
-            }
-            if (imageCount == 1)
-            {
-                DMAImageLeft.IsEnabled = false;
-                DMAImageRight.IsEnabled = false;
-                DMABigImageLeft.IsEnabled = false;
-                DMABigImageRight.IsEnabled = false;
-            }
+        //        await Dispatcher.InvokeAsync(async () =>
+        //        {
+        //            filterSelect = true;
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
+        //            GBSubCatBox.ItemsSource = None;
+        //            GBCatBox.SelectedIndex = 0;
+        //            GBSubCatBox.SelectedIndex = 0;
+        //            GBSortBox.SelectedIndex = 1;
+        //            filterSelect = false;
+        //            GBLoadingBar.Visibility = Visibility.Collapsed;
+        //            selected = true;
+        //            GBRefreshFilterAsync();
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.WriteLine($"Unexpected critical error during browser initialization: {ex}", LoggerType.Error);
+        //        ShowBrowserError($"A critical error occurred during initialization: {ex.Message}");
+        //    }
+        //    finally
+        //    {
+        //        await Dispatcher.InvokeAsync(async () =>
+        //        {
+        //            if (GBLoadingBar.Visibility == Visibility.Visible) GBLoadingBar.Visibility = Visibility.Collapsed;
+        //        });
+        //    }
+        //    filterSelect = true;
+        //    GBSortBox.ItemsSource = FilterBoxList;
+        //    GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
+        //    GBSubCatBox.ItemsSource = None;
+        //    GBCatBox.SelectedIndex = 0;
+        //    GBSubCatBox.SelectedIndex = 0;
+        //    GBSortBox.SelectedIndex = 1;
+        //    filterSelect = false;
+        //    GBRefreshFilterAsync();
+        //    selected = true;
+        //}
 
-            DMADescPanel.Visibility = Visibility.Visible;
-        }
-        private void DMACloseDesc_Click(object sender, RoutedEventArgs e)
-        {
-            DMADescPanel.Visibility = Visibility.Collapsed;
-        }
-        private void GBCloseDesc_Click(object sender, RoutedEventArgs e)
-        {
-            GBDescPanel.Visibility = Visibility.Collapsed;
-        }
-        private void DMACloseMedia_Click(object sender, RoutedEventArgs e)
-        {
-            DMAMediaPanel.Visibility = Visibility.Collapsed;
-        }
-        private void GBCloseMedia_Click(object sender, RoutedEventArgs e)
-        {
-            GBMediaPanel.Visibility = Visibility.Collapsed;
-        }
-        private void DMAImage_Click(object sender, RoutedEventArgs e)
-        {
-            DMAMediaPanel.Visibility = Visibility.Visible;
-        }
-        private void GBImage_Click(object sender, RoutedEventArgs e)
-        {
-            GBMediaPanel.Visibility = Visibility.Visible;
-        }
-        private async void DMAImageLeft_Click(object sender, RoutedEventArgs e)
-        {
-            Button button = sender as Button;
-            var item = button.DataContext as DivaModArchivePost;
-            if (--imageCounter == -1)
-                imageCounter = imageCount - 1;
-            var image = await ImageCacheManager.GetCachedBitmapAsync(item.Images[imageCounter], DMA_IMAGE_CACHE_HOURS);
-            DMAScreenshot.Source = image;
-            DMABigScreenshot.Source = image;
-        }
-        private async void GBImageLeft_Click(object sender, RoutedEventArgs e)
-        {
-            Button button = sender as Button;
-            var item = button.DataContext as GameBananaRecord;
-            if (--imageCounter == -1)
-                imageCounter = imageCount - 1;
-            var image = await ImageCacheManager.GetCachedBitmapAsync(new Uri($"{item.Media[imageCounter].Base}/{item.Media[imageCounter].File}"), GB_IMAGE_CACHE_HOURS);
-            GBScreenshot.Source = image;
-            GBCaptionText.Text = item.Media[imageCounter].Caption;
-            GBBigScreenshot.Source = image;
-            GBBigCaptionText.Text = item.Media[imageCounter].Caption;
-            if (!string.IsNullOrEmpty(GBCaptionText.Text))
-            {
-                GBBigCaptionText.Visibility = Visibility.Visible;
-                GBCaptionText.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                GBBigCaptionText.Visibility = Visibility.Collapsed;
-                GBCaptionText.Visibility = Visibility.Collapsed;
-            }
-        }
-        private async void DMAImageRight_Click(object sender, RoutedEventArgs e)
-        {
-            Button button = sender as Button;
-            var item = button.DataContext as DivaModArchivePost;
-            if (++imageCounter == imageCount)
-                imageCounter = 0;
-            var image = await ImageCacheManager.GetCachedBitmapAsync(item.Images[imageCounter], DMA_IMAGE_CACHE_HOURS);
-            DMAScreenshot.Source = image;
-            DMABigScreenshot.Source = image;
-        }
-        private async void GBImageRight_Click(object sender, RoutedEventArgs e)
-        {
-            Button button = sender as Button;
-            var item = button.DataContext as GameBananaRecord;
-            if (++imageCounter == imageCount)
-                imageCounter = 0;
-            var image = await ImageCacheManager.GetCachedBitmapAsync(new Uri($"{item.Media[imageCounter].Base}/{item.Media[imageCounter].File}"), GB_IMAGE_CACHE_HOURS);
-            GBScreenshot.Source = image;
-            GBCaptionText.Text = item.Media[imageCounter].Caption;
-            GBBigScreenshot.Source = image;
-            GBBigCaptionText.Text = item.Media[imageCounter].Caption;
-            if (!string.IsNullOrEmpty(GBCaptionText.Text))
-            {
-                GBBigCaptionText.Visibility = Visibility.Visible;
-                GBCaptionText.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                GBBigCaptionText.Visibility = Visibility.Collapsed;
-                GBCaptionText.Visibility = Visibility.Collapsed;
-            }
-        }
+        //// --- HttpRequestException の共通エラーハンドリング ---
+        //private void HandleHttpRequestError(HttpRequestException ex, HttpResponseMessage response, string contextMessage)
+        //{
+        //    Logger.WriteLine($"{contextMessage} Status: {response?.StatusCode}, Error: {ex.Message}", LoggerType.Error);
+        //    string userMessage;
+        //    if (ex.InnerException is System.Net.Sockets.SocketException sockEx)
+        //    {
+        //        userMessage = $"Network error: {sockEx.Message}";
+        //        Logger.WriteLine($"Socket Error Code: {sockEx.SocketErrorCode}", LoggerType.Error);
+        //    }
+        //    else if (response?.StatusCode != null)
+        //    {
+        //        userMessage = response.StatusCode switch
+        //        {
+        //            // 404
+        //            System.Net.HttpStatusCode.NotFound => "The requested resource was not found on the server.",
+        //            // 503
+        //            System.Net.HttpStatusCode.ServiceUnavailable or System.Net.HttpStatusCode.InternalServerError or System.Net.HttpStatusCode.BadGateway or System.Net.HttpStatusCode.GatewayTimeout => "The server is currently unavailable or experiencing issues.",
+        //            // 401
+        //            System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden => "Access denied by the server.",
+        //            _ => $"Server returned an error: {(int)response.StatusCode} {response.ReasonPhrase}",
+        //        };
+        //    }
+        //    else // ステータスコードがない場合 (DNS解決失敗、接続拒否など)
+        //    {
+        //        userMessage = $"Could not connect to the server: {ex.Message}";
+        //    }
+        //    ShowBrowserError(userMessage);
+        //}
 
-        private static bool selected = false;
+        //private void ShowBrowserError(string message)
+        //{
+        //    Dispatcher.InvokeAsync(async () =>
+        //    {
+        //        GBLoadingBar.Visibility = Visibility.Collapsed;
+        //        GBErrorPanel.Visibility = Visibility.Visible;
+        //        GBBrowserRefreshButton.Visibility = Visibility.Visible;
+        //        GBBrowserMessage.Text = message;
+        //        GBFeedBox.ItemsSource = null;
+        //        GBFeedBox.Visibility = Visibility.Collapsed;
+        //    });
+        //}
+        //private void ShowDMAError(string message)
+        //{
+        //    Dispatcher.InvokeAsync(async () =>
+        //    {
+        //        DMALoadPanel.Visibility = Visibility.Collapsed;
+        //        DMAErrorPanel.Visibility = Visibility.Visible;
+        //        DMABrowserRefreshButton.Visibility = Visibility.Visible;
+        //        DMABrowserMessage.Text = message;
+        //        DMAFeedBox.ItemsSource = null;
+        //        DMAFeedBox.Visibility = Visibility.Collapsed;
+        //    });
+        //}
+        //private void GBModBrowserTab_Selected(object sender, RoutedEventArgs e)
+        //{
+        //    if (!selected)
+        //    {
+        //        InitializeGBBrowser();
+        //    }
+        //}
+        //private void DMAModBrowserTab_Selected(object sender, RoutedEventArgs e)
+        //{
+        //    if (!DMAselected)
+        //    {
+        //        DMARefreshFilterAsync();
+        //    }
+        //}
 
-        private static Dictionary<GameFilter, Dictionary<Features.Feed.TypeFilter, List<GameBananaCategory>>> cats = new();
+        //private static int page = 1;
+        //private static int DMApage = 1;
+        //private void GBPageLeft_Click(object sender, RoutedEventArgs e)
+        //{
+        //    --page;
+        //    GBRefreshFilterAsync();
+        //}
+        //private void GBPageRight_Click(object sender, RoutedEventArgs e)
+        //{
+        //    ++page;
+        //    GBRefreshFilterAsync();
+        //}
+        //private void DMADecrementPage(object sender, RoutedEventArgs e)
+        //{
+        //    --DMApage;
+        //    DMARefreshFilterAsync();
+        //}
+        //private void DMAIncrementPage(object sender, RoutedEventArgs e)
+        //{
+        //    ++DMApage;
+        //    DMARefreshFilterAsync();
+        //}
+        //private void DMABrowserRefreshButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //}
+        //private void GBBrowserRefreshButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //    if (!selected)
+        //        InitializeGBBrowser();
+        //    else
+        //        GBRefreshFilterAsync();
+        //}
+        //private void GBClearCacheButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //    FeedGenerator.ClearCache();
+        //    ImageCacheManager.ClearCache();
+        //    GBRefreshFilterAsync();
+        //}
+        //private void DMAClearCacheButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //    DMAFeedGenerator.DMAClearCache();
+        //    ImageCacheManager.ClearCache();
+        //    DMARefreshFilterAsync();
+        //}
+        //private static bool filterSelect;
+        //private static bool searched = false;
+        //private async void GBRefreshFilterAsync()
+        //{
+        //    IsEnabledControls(false, isEnableTabs: true);
 
-        private static readonly List<GameBananaCategory> All = new GameBananaCategory[]
-        {
-            new()
-            {
-                Name = "All",
-                ID = null
-            }
-        }.ToList();
-        private static readonly List<GameBananaCategory> None = new GameBananaCategory[]
-        {
-            new()
-            {
-                Name = "- - -",
-                ID = null
-            }
-        }.ToList();
-        private async void InitializeGBBrowser()
-        {
-            await Dispatcher.InvokeAsync(async () =>
-            {
-                GBLoadingBar.Visibility = Visibility.Visible;
-                GBErrorPanel.Visibility = Visibility.Collapsed;
-                GBBrowserRefreshButton.Visibility = Visibility.Collapsed;
-            });
+        //    await Dispatcher.InvokeAsync(async () =>
+        //    {
+        //        GBErrorPanel.Visibility = Visibility.Collapsed;
+        //        GBLoadingBar.Visibility = Visibility.Visible;
+        //        GBFeedBox.Visibility = Visibility.Collapsed;
+        //        GBPageText.Text = $"Page {page}";
+        //    });
 
-            var gameIDS = new string[] { Global.GAME_ID };
-            var types = new string[] { "Mod", "Wip", "Sound" };
-            var gameCounter = 0;
+        //    try
+        //    {
+        //        var search = searched ? GBSearchBar.Text : null;
+        //        if (!string.IsNullOrEmpty(search) && search.Contains("'"))
+        //        {
+        //            search = search.Replace("'", "\\'");
+        //        }
+        //        try
+        //        {
+        //            await FeedGenerator.GetFeed(page, (GameFilter)GameBox.SelectedIndex, (Features.Feed.TypeFilter)GBTypeBox.SelectedIndex, (FeedFilter)GBSortBox.SelectedIndex, (GameBananaCategory)GBCatBox.SelectedItem,
+        //                 (GameBananaCategory)GBSubCatBox.SelectedItem, (GBPerPageBox.SelectedIndex + 1) * 10, (bool)GBNSFWCheckbox.IsChecked, search, GB_API_CACHE_HOURS);
+        //        }
+        //        catch (HttpRequestException ex)
+        //        {
+        //            HandleHttpRequestError(ex, null, "Failed to get GameBanana feed.");
+        //            return;
+        //        }
+        //        catch (JsonException ex)
+        //        {
+        //            Logger.WriteLine($"Error parsing GameBanana feed JSON: {ex.Message}", LoggerType.Error);
+        //            ShowBrowserError("Failed to parse feed data from GameBanana.");
+        //            return;
+        //        }
+        //        catch (TaskCanceledException ex)
+        //        {
+        //            Logger.WriteLine($"GameBanana feed request cancelled or timed out: {ex.Message}", LoggerType.Warning);
+        //            ShowBrowserError("The request timed out or was canceled.");
+        //            return;
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            Logger.WriteLine($"Unexpected error in FeedGenerator.GetFeed: {ex}", LoggerType.Error);
+        //            ShowBrowserError($"An unexpected error occurred while fetching the feed: {ex.Message}");
+        //            return;
+        //        }
+        //        GBFeedBox.ItemsSource = FeedGenerator.CurrentFeed.Records;
+        //        if (FeedGenerator.error)
+        //        {
+        //            GBLoadingBar.Visibility = Visibility.Collapsed;
+        //            GBErrorPanel.Visibility = Visibility.Visible;
+        //            GBBrowserRefreshButton.Visibility = Visibility.Visible;
+        //            if (FeedGenerator.exception.Message.Contains("JSON tokens"))
+        //            {
+        //                GBBrowserMessage.Text = "Uh oh! DivaModManager Offline failed to deserialize the GameBanana feed.";
+        //                return;
+        //            }
+        //            GBBrowserMessage.Text = Regex.Match(FeedGenerator.exception.Message, @"\d+").Value switch
+        //            {
+        //                "443" => "Your internet connection is down.",
+        //                "500" or "503" or "504" => "GameBanana's servers are down.",
+        //                _ => FeedGenerator.exception.Message,
+        //            };
+        //            return;
+        //        }
+        //        if (page < FeedGenerator.CurrentFeed.TotalPages)
+        //            GBPageRight.IsEnabled = true;
+        //        if (page != 1)
+        //            GBPageLeft.IsEnabled = true;
+        //        if (GBFeedBox.Items.Count > 0)
+        //        {
+        //            GBFeedBox.ScrollIntoView(GBFeedBox.Items[0]);
+        //            GBFeedBox.Visibility = Visibility.Visible;
+        //        }
+        //        else
+        //        {
+        //            GBErrorPanel.Visibility = Visibility.Visible;
+        //            GBBrowserRefreshButton.Visibility = Visibility.Collapsed;
+        //            GBBrowserMessage.Visibility = Visibility.Visible;
+        //            GBBrowserMessage.Text = "DivaModManager Offline couldn't find any mods.";
+        //        }
+        //        GBPageBox.ItemsSource = Enumerable.Range(1, (int)FeedGenerator.CurrentFeed.TotalPages);
+        //        await Dispatcher.InvokeAsync(async () =>
+        //        {
+        //            GBFeedBox.ItemsSource = FeedGenerator.CurrentFeed?.Records;
 
-            try
-            {
-                foreach (var gameID in gameIDS)
-                {
-                    var counter = 0;
-                    double totalPages = 0;
-                    var perPage = 5;
-                    foreach (var type in types)
-                    {
-                        var requestUrl = $"https://gamebanana.com/apiv4/{type}Category/ByGame?_aGameRowIds[]={gameID}&_sRecordSchema=Custom" +
-                            $"&_csvProperties=_idRow,_sName,_sProfileUrl,_sIconUrl,_idParentCategoryRow&_nPerpage={perPage}";
-                        string responseString = "";
-                        HttpResponseMessage responseMessage = null;
-                        try
-                        {
-                            responseMessage = await Global.GBclient.GetAsync(requestUrl);
-                            responseMessage.EnsureSuccessStatusCode(); // これで 2xx 以外は HttpRequestException をスロー
-                            responseString = await responseMessage.Content.ReadAsStringAsync();
-                            responseString = Regex.Replace(responseString, @"""(\d+)""", @"$1");
-                            var numRecords = responseMessage.GetHeader("X-GbApi-Metadata_nRecordCount");
-                            if (numRecords != -1)
-                            {
-                                totalPages = Math.Ceiling(numRecords / perPage);
-                            }
-                        }
-                        catch (HttpRequestException ex)
-                        {
-                            string errorMsg = $"Failed to fetch category data ({type} for game {gameID}).";
-                            HandleHttpRequestError(ex, responseMessage, errorMsg);
-                            return;
-                        }
-                        catch (TaskCanceledException ex) // タイムアウトなど
-                        {
-                            Logger.WriteLine($"Category fetch cancelled or timed out ({type} for game {gameID}): {ex.Message}", LoggerType.Warning);
-                            ShowBrowserError("The request timed out or was canceled.");
-                            return;
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.WriteLine($"Unexpected error fetching category data ({type} for game {gameID}): {ex}", LoggerType.Error);
-                            ShowBrowserError($"An unexpected error occurred: {ex.Message}");
-                            return;
-                        }
+        //            if (FeedGenerator.CurrentFeed?.Records != null && FeedGenerator.CurrentFeed.Records.Any())
+        //            {
+        //                GBFeedBox.Visibility = Visibility.Visible;
+        //                GBFeedBox.ScrollIntoView(GBFeedBox.Items[0]);
+        //                // ページネーションボタンの有効/無効設定
+        //                GBPageRight.IsEnabled = page < FeedGenerator.CurrentFeed.TotalPages;
+        //                GBPageLeft.IsEnabled = page > 1;
+        //                GBPageBox.ItemsSource = Enumerable.Range(1, (int)FeedGenerator.CurrentFeed.TotalPages);
+        //                filterSelect = true; //ItemsSource変更後にSelectedIndexを設定するため
+        //                GBPageBox.SelectedValue = page;
+        //                filterSelect = false;
 
-                        List<GameBananaCategory> response = null;
-                        try
-                        {
-                            response = JsonSerializer.Deserialize<List<GameBananaCategory>>(responseString);
-                            if (response == null) throw new JsonException("Deserialization resulted in null.");
-                        }
-                        catch (JsonException ex)
-                        {
-                            Logger.WriteLine($"Error parsing category JSON ({type} for game {gameID}): {ex.Message}", LoggerType.Error);
-                            ShowBrowserError("Failed to parse category data from GameBanana.");
-                            return;
-                        }
-                        catch (Exception ex) // Regex.Replace など他の箇所の例外
-                        {
-                            Logger.WriteLine($"Error processing category data ({type} for game {gameID}): {ex}", LoggerType.Error);
-                            ShowBrowserError($"An unexpected error occurred while processing category data: {ex.Message}");
-                            return;
-                        }
-                        if (!cats.ContainsKey((GameFilter)gameCounter))
-                            cats.Add((GameFilter)gameCounter, new Dictionary<Features.Feed.TypeFilter, List<GameBananaCategory>>());
-                        if (!cats[(GameFilter)gameCounter].ContainsKey((Features.Feed.TypeFilter)counter))
-                            cats[(GameFilter)gameCounter].Add((Features.Feed.TypeFilter)counter, response);
+        //            }
+        //            else
+        //            {
+        //                GBFeedBox.Visibility = Visibility.Collapsed;
+        //                ShowBrowserError("DivaModManager Offline couldn't find any mods matching the criteria.");
+        //                GBPageRight.IsEnabled = false;
+        //                GBPageLeft.IsEnabled = false;
+        //                GBPageBox.ItemsSource = null;
+        //            }
+        //            GBLoadingBar.Visibility = Visibility.Collapsed;
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.WriteLine($"Unexpected error in RefreshFilter: {ex}", LoggerType.Error);
+        //        // ShowBrowserError 内で LoadingBar は隠されるはず
+        //        ShowBrowserError($"An unexpected error occurred: {ex.Message}");
+        //    }
+        //    finally
+        //    {
+        //        IsEnabledControls(true);
+        //        await Dispatcher.InvokeAsync(async () =>
+        //        {
+        //            if (GBLoadingBar.Visibility == Visibility.Visible) GBLoadingBar.Visibility = Visibility.Collapsed;
+        //        });
+        //    }
+        //}
+        //private static bool DMAselected = false;
+        //private async void DMARefreshFilterAsync()
+        //{
+        //    Logger.WriteLine($"DMARefreshFilterAsync Start. id:{Environment.CurrentManagedThreadId}", LoggerType.Debug);
 
-                        if (totalPages > 1)
-                        {
-                            for (double i = 2; i <= totalPages; i++)
-                            {
-                                var requestUrlPage = $"{requestUrl}&_nPage={i}";
-                                try
-                                {
-                                    responseString = await Global.GBclient.GetStringAsync(requestUrlPage);
-                                    responseString = Regex.Replace(responseString, @"""(\d+)""", @"$1");
-                                }
-                                catch (HttpRequestException ex)
-                                {
-                                    GBLoadingBar.Visibility = Visibility.Collapsed;
-                                    GBErrorPanel.Visibility = Visibility.Visible;
-                                    GBBrowserRefreshButton.Visibility = Visibility.Visible;
-                                    GBBrowserMessage.Text = Regex.Match(ex.Message, @"\d+").Value switch
-                                    {
-                                        "443" => "Your internet connection is down.",
-                                        "500" or "503" or "504" => "GameBanana's servers are down.",
-                                        _ => ex.Message,
-                                    };
-                                    return;
-                                }
-                                catch (Exception ex)
-                                {
-                                    GBLoadingBar.Visibility = Visibility.Collapsed;
-                                    GBErrorPanel.Visibility = Visibility.Visible;
-                                    GBBrowserRefreshButton.Visibility = Visibility.Visible;
-                                    GBBrowserMessage.Text = ex.Message;
-                                    return;
-                                }
-                                try
-                                {
-                                    response = JsonSerializer.Deserialize<List<GameBananaCategory>>(responseString);
-                                }
-                                catch (Exception)
-                                {
-                                    GBLoadingBar.Visibility = Visibility.Collapsed;
-                                    GBErrorPanel.Visibility = Visibility.Visible;
-                                    GBBrowserRefreshButton.Visibility = Visibility.Visible;
-                                    GBBrowserMessage.Text = "Uh oh! Something went wrong while deserializing the categories...";
-                                    return;
-                                }
-                                cats[(GameFilter)gameCounter][(Features.Feed.TypeFilter)counter] = cats[(GameFilter)gameCounter][(Features.Feed.TypeFilter)counter].Concat(response).ToList();
-                            }
-                        }
-                        counter++;
-                    }
-                    gameCounter++;
-                }
+        //    IsEnabledControls(false, isEnableTabs: true);
+        //    await Dispatcher.InvokeAsync(async () =>
+        //    {
+        //        DMAErrorPanel.Visibility = Visibility.Collapsed;
+        //        DMALoadPanel.Visibility = Visibility.Visible;
+        //        DMAFeedBox.Visibility = Visibility.Collapsed;
+        //        DMAPage.Text = $"Page {DMApage}";
+        //    });
+        //    try
+        //    {
+        //        try
+        //        {
+        //            await DMAFeedGenerator.GetFeed(DMApage, (DMAFeedSort)DMASortBox.SelectedIndex, (DMAFeedFilter)DMAFilterBox.SelectedIndex, DMASearchBar.Text, (DMAPerPageBox.SelectedIndex + 1) * 10, DMA_API_CACHE_HOURS);
+        //        }
+        //        catch (HttpRequestException ex)
+        //        {
+        //            HandleHttpRequestError(ex, null, "Failed to get GameBanana feed.");
+        //            return;
+        //        }
+        //        catch (JsonException ex)
+        //        {
+        //            Logger.WriteLine($"Error parsing GameBanana feed JSON: {ex.Message}", LoggerType.Error);
+        //            ShowBrowserError("Failed to parse feed data from GameBanana.");
+        //            return;
+        //        }
+        //        catch (TaskCanceledException ex)
+        //        {
+        //            Logger.WriteLine($"GameBanana feed request cancelled or timed out: {ex.Message}", LoggerType.Warning);
+        //            ShowBrowserError("The request timed out or was canceled.");
+        //            return;
+        //        }
+        //        catch (Exception ex) // FeedGenerator 内の予期せぬエラー
+        //        {
+        //            Logger.WriteLine($"Unexpected error in FeedGenerator.GetFeed: {ex}", LoggerType.Error);
+        //            ShowBrowserError($"An unexpected error occurred while fetching the feed: {ex.Message}");
+        //            return;
+        //        }
+        //        await Dispatcher.InvokeAsync(async () =>
+        //        {
+        //            DMAFeedBox.ItemsSource = DMAFeedGenerator.CurrentFeed.Posts;
+        //            if (DMAFeedGenerator.error)
+        //            {
+        //                DMALoadPanel.Visibility = Visibility.Collapsed;
+        //                DMAErrorPanel.Visibility = Visibility.Visible;
+        //                DMABrowserRefreshButton.Visibility = Visibility.Visible;
+        //                if (DMAFeedGenerator.exception.Message.Contains("JSON tokens"))
+        //                {
+        //                    DMABrowserMessage.Text = "Uh oh! DivaModManager Offline failed to deserialize the DivaModArchive feed.";
+        //                    return;
+        //                }
+        //                DMABrowserMessage.Text = Regex.Match(DMAFeedGenerator.exception.Message, @"\d+").Value switch
+        //                {
+        //                    "443" => "Your internet connection is down.",
+        //                    "500" or "503" or "504" => "DivaModArchive's servers are down.",
+        //                    _ => DMAFeedGenerator.exception.Message,
+        //                };
+        //                return;
+        //            }
+        //            if (DMApage < DMAFeedGenerator.CurrentFeed.TotalPages)
+        //                DMAPageRight.IsEnabled = true;
+        //            if (DMApage != 1)
+        //                DMAPageLeft.IsEnabled = true;
+        //            if (DMAFeedBox.Items.Count > 0)
+        //            {
+        //                DMAFeedBox.ScrollIntoView(DMAFeedBox.Items[0]);
+        //                DMAFeedBox.Visibility = Visibility.Visible;
+        //            }
+        //            else
+        //            {
+        //                DMAErrorPanel.Visibility = Visibility.Visible;
+        //                DMABrowserRefreshButton.Visibility = Visibility.Collapsed;
+        //                DMABrowserMessage.Visibility = Visibility.Visible;
+        //                DMABrowserMessage.Text = "DivaModManager Offline couldn't find any mods.";
+        //            }
+        //            DMAPageBox.ItemsSource = Enumerable.Range(1, (int)DMAFeedGenerator.CurrentFeed.TotalPages);
+        //            DMAPageBox.SelectedValue = DMApage;
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.WriteLine($"Unexpected error in DMARefreshFilter: {ex}", LoggerType.Error);
+        //        ShowDMAError($"An unexpected error occurred: {ex.Message}");
+        //    }
+        //    finally
+        //    {
+        //        IsEnabledControls(true);
+        //        await Dispatcher.InvokeAsync(async () =>
+        //        {
+        //            if (DMALoadPanel.Visibility == Visibility.Visible)
+        //            {
+        //                DMALoadPanel.Visibility = Visibility.Collapsed;
+        //            }
+        //            if (DMALoadingBar.Visibility == Visibility.Visible)
+        //            {
+        //                DMALoadingBar.Visibility = Visibility.Collapsed;
+        //            }
+        //        });
+        //    }
+        //    Logger.WriteLine($"DMARefreshFilterAsync End. CurrentManagedThreadId:{Environment.CurrentManagedThreadId}", LoggerType.Debug);
+        //}
+        //private bool DMAFilterSelect = false;
+        //private void DMAFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !DMAFilterSelect)
+        //    {
+        //        DMApage = 1;
+        //        DMARefreshFilterAsync();
+        //    }
+        //}
+        //private void GBSortSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !filterSelect)
+        //    {
+        //        if (!searched || GBSortBox.SelectedIndex != 3)
+        //        {
+        //            filterSelect = true;
+        //            var temp = GBSortBox.SelectedIndex;
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBSortBox.SelectedIndex = temp;
+        //            filterSelect = false;
+        //        }
+        //        GBSearchBar.Clear();
+        //        searched = false;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void GBPerPageSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !filterSelect)
+        //    {
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void DMAPerPageSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !filterSelect)
+        //    {
+        //        DMApage = 1;
+        //        DMARefreshFilterAsync();
+        //    }
+        //}
+        //private void GameFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !filterSelect)
+        //    {
+        //        GBSearchBar.Clear();
+        //        searched = false;
+        //        filterSelect = true;
+        //        if (!searched)
+        //        {
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBSortBox.SelectedIndex = 1;
+        //        }
+        //        // Set categories
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == 0))
+        //            GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
+        //        else
+        //            GBCatBox.ItemsSource = None;
+        //        GBCatBox.SelectedIndex = 0;
+        //        var cat = (GameBananaCategory)GBCatBox.SelectedValue;
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
+        //            GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
+        //        else
+        //            GBSubCatBox.ItemsSource = None;
+        //        GBSubCatBox.SelectedIndex = 0;
+        //        filterSelect = false;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void GBTypeFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !filterSelect)
+        //    {
+        //        GBSearchBar.Clear();
+        //        searched = false;
+        //        filterSelect = true;
+        //        if (!searched)
+        //        {
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBSortBox.SelectedIndex = 1;
+        //        }
+        //        // Set categories
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == 0))
+        //            GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
+        //        else
+        //            GBCatBox.ItemsSource = None;
+        //        GBCatBox.SelectedIndex = 0;
+        //        var cat = (GameBananaCategory)GBCatBox.SelectedValue;
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
+        //            GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
+        //        else
+        //            GBSubCatBox.ItemsSource = None;
+        //        GBSubCatBox.SelectedIndex = 0;
+        //        filterSelect = false;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void GBMainFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (IsLoaded && !filterSelect)
+        //    {
+        //        GBSearchBar.Clear();
+        //        searched = false;
+        //        filterSelect = true;
+        //        if (!searched)
+        //        {
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBSortBox.SelectedIndex = 1;
+        //        }
+        //        // Set Categories
+        //        var cat = (GameBananaCategory)GBCatBox.SelectedValue;
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
+        //            GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
+        //        else
+        //            GBSubCatBox.ItemsSource = None;
+        //        GBSubCatBox.SelectedIndex = 0;
+        //        filterSelect = false;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void GBSubFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (!filterSelect && IsLoaded)
+        //    {
+        //        GBSearchBar.Clear();
+        //        searched = false;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void UniformGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        //{
+        //    var grid = sender as UniformGrid;
+        //    grid.Columns = (int)grid.ActualWidth / 400 + 1;
+        //}
+        //private void OnResize(object sender, RoutedEventArgs e)
+        //{
+        //    GBBigScreenshot.MaxHeight = ActualHeight - 240;
+        //}
 
-                await Dispatcher.InvokeAsync(async () =>
-                {
-                    filterSelect = true;
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
-                    GBSubCatBox.ItemsSource = None;
-                    GBCatBox.SelectedIndex = 0;
-                    GBSubCatBox.SelectedIndex = 0;
-                    GBSortBox.SelectedIndex = 1;
-                    filterSelect = false;
-                    GBLoadingBar.Visibility = Visibility.Collapsed;
-                    selected = true;
-                    GBRefreshFilterAsync();
-                });
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine($"Unexpected critical error during browser initialization: {ex}", LoggerType.Error);
-                ShowBrowserError($"A critical error occurred during initialization: {ex.Message}");
-            }
-            finally
-            {
-                await Dispatcher.InvokeAsync(async () =>
-                {
-                    if (GBLoadingBar.Visibility == Visibility.Visible) GBLoadingBar.Visibility = Visibility.Collapsed;
-                });
-            }
-
-            filterSelect = true;
-            GBSortBox.ItemsSource = FilterBoxList;
-            GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
-            GBSubCatBox.ItemsSource = None;
-            GBCatBox.SelectedIndex = 0;
-            GBSubCatBox.SelectedIndex = 0;
-            GBSortBox.SelectedIndex = 1;
-            filterSelect = false;
-            GBRefreshFilterAsync();
-            selected = true;
-        }
-
-        // --- HttpRequestException の共通エラーハンドリング ---
-        private void HandleHttpRequestError(HttpRequestException ex, HttpResponseMessage response, string contextMessage)
-        {
-            Logger.WriteLine($"{contextMessage} Status: {response?.StatusCode}, Error: {ex.Message}", LoggerType.Error);
-            string userMessage;
-            if (ex.InnerException is System.Net.Sockets.SocketException sockEx)
-            {
-                userMessage = $"Network error: {sockEx.Message}";
-                Logger.WriteLine($"Socket Error Code: {sockEx.SocketErrorCode}", LoggerType.Error);
-            }
-            else if (response?.StatusCode != null)
-            {
-                userMessage = response.StatusCode switch
-                {
-                    // 404
-                    System.Net.HttpStatusCode.NotFound => "The requested resource was not found on the server.",
-                    // 503
-                    System.Net.HttpStatusCode.ServiceUnavailable or System.Net.HttpStatusCode.InternalServerError or System.Net.HttpStatusCode.BadGateway or System.Net.HttpStatusCode.GatewayTimeout => "The server is currently unavailable or experiencing issues.",
-                    // 401
-                    System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden => "Access denied by the server.",
-                    _ => $"Server returned an error: {(int)response.StatusCode} {response.ReasonPhrase}",
-                };
-            }
-            else // ステータスコードがない場合 (DNS解決失敗、接続拒否など)
-            {
-                userMessage = $"Could not connect to the server: {ex.Message}";
-            }
-            ShowBrowserError(userMessage);
-        }
-
-        private void ShowBrowserError(string message)
-        {
-            Dispatcher.InvokeAsync(async () =>
-            {
-                GBLoadingBar.Visibility = Visibility.Collapsed;
-                GBErrorPanel.Visibility = Visibility.Visible;
-                GBBrowserRefreshButton.Visibility = Visibility.Visible;
-                GBBrowserMessage.Text = message;
-                GBFeedBox.ItemsSource = null;
-                GBFeedBox.Visibility = Visibility.Collapsed;
-            });
-        }
-        private void ShowDMAError(string message)
-        {
-            Dispatcher.InvokeAsync(async () =>
-            {
-                DMALoadPanel.Visibility = Visibility.Collapsed;
-                DMAErrorPanel.Visibility = Visibility.Visible;
-                DMABrowserRefreshButton.Visibility = Visibility.Visible;
-                DMABrowserMessage.Text = message;
-                DMAFeedBox.ItemsSource = null;
-                DMAFeedBox.Visibility = Visibility.Collapsed;
-            });
-        }
-        private void GBModBrowserTab_Selected(object sender, RoutedEventArgs e)
-        {
-            if (!selected)
-            {
-                InitializeGBBrowser();
-            }
-        }
-        private void DMAModBrowserTab_Selected(object sender, RoutedEventArgs e)
-        {
-            if (!DMAselected)
-            {
-                DMARefreshFilterAsync();
-            }
-        }
-        private void ModManagerTab_Selected(object sender, RoutedEventArgs e)
-        {
-            IsEnabledControls(true);
-        }
-
-        private static int page = 1;
-        private static int DMApage = 1;
-        private void GBPageLeft_Click(object sender, RoutedEventArgs e)
-        {
-            --page;
-            GBRefreshFilterAsync();
-        }
-        private void GBPageRight_Click(object sender, RoutedEventArgs e)
-        {
-            ++page;
-            GBRefreshFilterAsync();
-        }
-        private void DMADecrementPage(object sender, RoutedEventArgs e)
-        {
-            --DMApage;
-            DMARefreshFilterAsync();
-        }
-        private void DMAIncrementPage(object sender, RoutedEventArgs e)
-        {
-            ++DMApage;
-            DMARefreshFilterAsync();
-        }
-        private void DMABrowserRefreshButton_Click(object sender, RoutedEventArgs e)
-        {
-        }
-        private void GBBrowserRefreshButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (!selected)
-                InitializeGBBrowser();
-            else
-                GBRefreshFilterAsync();
-        }
-        private void GBClearCacheButton_Click(object sender, RoutedEventArgs e)
-        {
-            FeedGenerator.ClearCache();
-            ImageCacheManager.ClearCache();
-            GBRefreshFilterAsync();
-        }
-        private void DMAClearCacheButton_Click(object sender, RoutedEventArgs e)
-        {
-            DMAFeedGenerator.DMAClearCache();
-            ImageCacheManager.ClearCache();
-            DMARefreshFilterAsync();
-        }
-        private static bool filterSelect;
-        private static bool searched = false;
-        private async void GBRefreshFilterAsync()
-        {
-            IsEnabledControls(false, isEnableTabs: true);
-
-            await Dispatcher.InvokeAsync(async () =>
-            {
-                GBErrorPanel.Visibility = Visibility.Collapsed;
-                GBLoadingBar.Visibility = Visibility.Visible;
-                GBFeedBox.Visibility = Visibility.Collapsed;
-                GBPageText.Text = $"Page {page}";
-            });
-
-            try
-            {
-                var search = searched ? GBSearchBar.Text : null;
-                if (!string.IsNullOrEmpty(search) && search.Contains("'"))
-                {
-                    search = search.Replace("'", "\\'");
-                }
-                try
-                {
-                    await FeedGenerator.GetFeed(page, (GameFilter)GameBox.SelectedIndex, (Features.Feed.TypeFilter)GBTypeBox.SelectedIndex, (FeedFilter)GBSortBox.SelectedIndex, (GameBananaCategory)GBCatBox.SelectedItem,
-                         (GameBananaCategory)GBSubCatBox.SelectedItem, (GBPerPageBox.SelectedIndex + 1) * 10, (bool)GBNSFWCheckbox.IsChecked, search, GB_API_CACHE_HOURS);
-                }
-                catch (HttpRequestException ex)
-                {
-                    HandleHttpRequestError(ex, null, "Failed to get GameBanana feed.");
-                    return;
-                }
-                catch (JsonException ex)
-                {
-                    Logger.WriteLine($"Error parsing GameBanana feed JSON: {ex.Message}", LoggerType.Error);
-                    ShowBrowserError("Failed to parse feed data from GameBanana.");
-                    return;
-                }
-                catch (TaskCanceledException ex)
-                {
-                    Logger.WriteLine($"GameBanana feed request cancelled or timed out: {ex.Message}", LoggerType.Warning);
-                    ShowBrowserError("The request timed out or was canceled.");
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteLine($"Unexpected error in FeedGenerator.GetFeed: {ex}", LoggerType.Error);
-                    ShowBrowserError($"An unexpected error occurred while fetching the feed: {ex.Message}");
-                    return;
-                }
-                GBFeedBox.ItemsSource = FeedGenerator.CurrentFeed.Records;
-                if (FeedGenerator.error)
-                {
-                    GBLoadingBar.Visibility = Visibility.Collapsed;
-                    GBErrorPanel.Visibility = Visibility.Visible;
-                    GBBrowserRefreshButton.Visibility = Visibility.Visible;
-                    if (FeedGenerator.exception.Message.Contains("JSON tokens"))
-                    {
-                        GBBrowserMessage.Text = "Uh oh! DivaModManager by Enomoto failed to deserialize the GameBanana feed.";
-                        return;
-                    }
-                    GBBrowserMessage.Text = Regex.Match(FeedGenerator.exception.Message, @"\d+").Value switch
-                    {
-                        "443" => "Your internet connection is down.",
-                        "500" or "503" or "504" => "GameBanana's servers are down.",
-                        _ => FeedGenerator.exception.Message,
-                    };
-                    return;
-                }
-                if (page < FeedGenerator.CurrentFeed.TotalPages)
-                    GBPageRight.IsEnabled = true;
-                if (page != 1)
-                    GBPageLeft.IsEnabled = true;
-                if (GBFeedBox.Items.Count > 0)
-                {
-                    GBFeedBox.ScrollIntoView(GBFeedBox.Items[0]);
-                    GBFeedBox.Visibility = Visibility.Visible;
-                }
-                else
-                {
-                    GBErrorPanel.Visibility = Visibility.Visible;
-                    GBBrowserRefreshButton.Visibility = Visibility.Collapsed;
-                    GBBrowserMessage.Visibility = Visibility.Visible;
-                    GBBrowserMessage.Text = "DivaModManager by Enomoto couldn't find any mods.";
-                }
-                GBPageBox.ItemsSource = Enumerable.Range(1, (int)FeedGenerator.CurrentFeed.TotalPages);
-                await Dispatcher.InvokeAsync(async () =>
-                {
-                    GBFeedBox.ItemsSource = FeedGenerator.CurrentFeed?.Records;
-
-                    if (FeedGenerator.CurrentFeed?.Records != null && FeedGenerator.CurrentFeed.Records.Any())
-                    {
-                        GBFeedBox.Visibility = Visibility.Visible;
-                        GBFeedBox.ScrollIntoView(GBFeedBox.Items[0]);
-                        // ページネーションボタンの有効/無効設定
-                        GBPageRight.IsEnabled = page < FeedGenerator.CurrentFeed.TotalPages;
-                        GBPageLeft.IsEnabled = page > 1;
-                        GBPageBox.ItemsSource = Enumerable.Range(1, (int)FeedGenerator.CurrentFeed.TotalPages);
-                        filterSelect = true; //ItemsSource変更後にSelectedIndexを設定するため
-                        GBPageBox.SelectedValue = page;
-                        filterSelect = false;
-
-                    }
-                    else
-                    {
-                        GBFeedBox.Visibility = Visibility.Collapsed;
-                        ShowBrowserError("DivaModManager by Enomoto couldn't find any mods matching the criteria.");
-                        GBPageRight.IsEnabled = false;
-                        GBPageLeft.IsEnabled = false;
-                        GBPageBox.ItemsSource = null;
-                    }
-                    GBLoadingBar.Visibility = Visibility.Collapsed;
-                });
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine($"Unexpected error in RefreshFilter: {ex}", LoggerType.Error);
-                // ShowBrowserError 内で LoadingBar は隠されるはず
-                ShowBrowserError($"An unexpected error occurred: {ex.Message}");
-            }
-            finally
-            {
-                IsEnabledControls(true);
-                await Dispatcher.InvokeAsync(async () =>
-                {
-                    if (GBLoadingBar.Visibility == Visibility.Visible) GBLoadingBar.Visibility = Visibility.Collapsed;
-                });
-            }
-        }
-        private static bool DMAselected = false;
-        private async void DMARefreshFilterAsync()
-        {
-            Logger.WriteLine($"DMARefreshFilterAsync Start. id:{Environment.CurrentManagedThreadId}", LoggerType.Debug);
-
-            IsEnabledControls(false, isEnableTabs: true);
-            await Dispatcher.InvokeAsync(async () =>
-            {
-                DMAErrorPanel.Visibility = Visibility.Collapsed;
-                DMALoadPanel.Visibility = Visibility.Visible;
-                DMAFeedBox.Visibility = Visibility.Collapsed;
-                DMAPage.Text = $"Page {DMApage}";
-            });
-            try
-            {
-                try
-                {
-                    await DMAFeedGenerator.GetFeed(DMApage, (DMAFeedSort)DMASortBox.SelectedIndex, (DMAFeedFilter)DMAFilterBox.SelectedIndex, DMASearchBar.Text, (DMAPerPageBox.SelectedIndex + 1) * 10, DMA_API_CACHE_HOURS);
-                }
-                catch (HttpRequestException ex)
-                {
-                    HandleHttpRequestError(ex, null, "Failed to get GameBanana feed.");
-                    return;
-                }
-                catch (JsonException ex)
-                {
-                    Logger.WriteLine($"Error parsing GameBanana feed JSON: {ex.Message}", LoggerType.Error);
-                    ShowBrowserError("Failed to parse feed data from GameBanana.");
-                    return;
-                }
-                catch (TaskCanceledException ex)
-                {
-                    Logger.WriteLine($"GameBanana feed request cancelled or timed out: {ex.Message}", LoggerType.Warning);
-                    ShowBrowserError("The request timed out or was canceled.");
-                    return;
-                }
-                catch (Exception ex) // FeedGenerator 内の予期せぬエラー
-                {
-                    Logger.WriteLine($"Unexpected error in FeedGenerator.GetFeed: {ex}", LoggerType.Error);
-                    ShowBrowserError($"An unexpected error occurred while fetching the feed: {ex.Message}");
-                    return;
-                }
-                await Dispatcher.InvokeAsync(async () =>
-                {
-                    DMAFeedBox.ItemsSource = DMAFeedGenerator.CurrentFeed.Posts;
-                    if (DMAFeedGenerator.error)
-                    {
-                        DMALoadPanel.Visibility = Visibility.Collapsed;
-                        DMAErrorPanel.Visibility = Visibility.Visible;
-                        DMABrowserRefreshButton.Visibility = Visibility.Visible;
-                        if (DMAFeedGenerator.exception.Message.Contains("JSON tokens"))
-                        {
-                            DMABrowserMessage.Text = "Uh oh! DivaModManager by Enomoto failed to deserialize the DivaModArchive feed.";
-                            return;
-                        }
-                        DMABrowserMessage.Text = Regex.Match(DMAFeedGenerator.exception.Message, @"\d+").Value switch
-                        {
-                            "443" => "Your internet connection is down.",
-                            "500" or "503" or "504" => "DivaModArchive's servers are down.",
-                            _ => DMAFeedGenerator.exception.Message,
-                        };
-                        return;
-                    }
-                    if (DMApage < DMAFeedGenerator.CurrentFeed.TotalPages)
-                        DMAPageRight.IsEnabled = true;
-                    if (DMApage != 1)
-                        DMAPageLeft.IsEnabled = true;
-                    if (DMAFeedBox.Items.Count > 0)
-                    {
-                        DMAFeedBox.ScrollIntoView(DMAFeedBox.Items[0]);
-                        DMAFeedBox.Visibility = Visibility.Visible;
-                    }
-                    else
-                    {
-                        DMAErrorPanel.Visibility = Visibility.Visible;
-                        DMABrowserRefreshButton.Visibility = Visibility.Collapsed;
-                        DMABrowserMessage.Visibility = Visibility.Visible;
-                        DMABrowserMessage.Text = "DivaModManager by Enomoto couldn't find any mods.";
-                    }
-                    DMAPageBox.ItemsSource = Enumerable.Range(1, (int)DMAFeedGenerator.CurrentFeed.TotalPages);
-                    DMAPageBox.SelectedValue = DMApage;
-                });
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLine($"Unexpected error in DMARefreshFilter: {ex}", LoggerType.Error);
-                ShowDMAError($"An unexpected error occurred: {ex.Message}");
-            }
-            finally
-            {
-                IsEnabledControls(true);
-                await Dispatcher.InvokeAsync(async () =>
-                {
-                    if (DMALoadPanel.Visibility == Visibility.Visible)
-                    {
-                        DMALoadPanel.Visibility = Visibility.Collapsed;
-                    }
-                    if (DMALoadingBar.Visibility == Visibility.Visible)
-                    {
-                        DMALoadingBar.Visibility = Visibility.Collapsed;
-                    }
-                });
-            }
-            Logger.WriteLine($"DMARefreshFilterAsync End. CurrentManagedThreadId:{Environment.CurrentManagedThreadId}", LoggerType.Debug);
-        }
-        private bool DMAFilterSelect = false;
-        private void DMAFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !DMAFilterSelect)
-            {
-                DMApage = 1;
-                DMARefreshFilterAsync();
-            }
-        }
-        private void GBSortSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !filterSelect)
-            {
-                if (!searched || GBSortBox.SelectedIndex != 3)
-                {
-                    filterSelect = true;
-                    var temp = GBSortBox.SelectedIndex;
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBSortBox.SelectedIndex = temp;
-                    filterSelect = false;
-                }
-                GBSearchBar.Clear();
-                searched = false;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void GBPerPageSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !filterSelect)
-            {
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void DMAPerPageSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !filterSelect)
-            {
-                DMApage = 1;
-                DMARefreshFilterAsync();
-            }
-        }
-        private void GameFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !filterSelect)
-            {
-                GBSearchBar.Clear();
-                searched = false;
-                filterSelect = true;
-                if (!searched)
-                {
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBSortBox.SelectedIndex = 1;
-                }
-                // Set categories
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == 0))
-                    GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
-                else
-                    GBCatBox.ItemsSource = None;
-                GBCatBox.SelectedIndex = 0;
-                var cat = (GameBananaCategory)GBCatBox.SelectedValue;
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
-                    GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
-                else
-                    GBSubCatBox.ItemsSource = None;
-                GBSubCatBox.SelectedIndex = 0;
-                filterSelect = false;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void GBTypeFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !filterSelect)
-            {
-                GBSearchBar.Clear();
-                searched = false;
-                filterSelect = true;
-                if (!searched)
-                {
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBSortBox.SelectedIndex = 1;
-                }
-                // Set categories
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == 0))
-                    GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
-                else
-                    GBCatBox.ItemsSource = None;
-                GBCatBox.SelectedIndex = 0;
-                var cat = (GameBananaCategory)GBCatBox.SelectedValue;
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
-                    GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
-                else
-                    GBSubCatBox.ItemsSource = None;
-                GBSubCatBox.SelectedIndex = 0;
-                filterSelect = false;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void GBMainFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (IsLoaded && !filterSelect)
-            {
-                GBSearchBar.Clear();
-                searched = false;
-                filterSelect = true;
-                if (!searched)
-                {
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBSortBox.SelectedIndex = 1;
-                }
-                // Set Categories
-                var cat = (GameBananaCategory)GBCatBox.SelectedValue;
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
-                    GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
-                else
-                    GBSubCatBox.ItemsSource = None;
-                GBSubCatBox.SelectedIndex = 0;
-                filterSelect = false;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void GBSubFilterSelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!filterSelect && IsLoaded)
-            {
-                GBSearchBar.Clear();
-                searched = false;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void UniformGrid_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            var grid = sender as UniformGrid;
-            grid.Columns = (int)grid.ActualWidth / 400 + 1;
-        }
-        private void OnResize(object sender, RoutedEventArgs e)
-        {
-            GBBigScreenshot.MaxHeight = ActualHeight - 240;
-        }
-
-        private void GBPageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!filterSelect && IsLoaded)
-            {
-                page = GBPageBox.SelectedValue == null ? 1 : (int)GBPageBox.SelectedValue;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void DMAPageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (!DMAFilterSelect && IsLoaded)
-            {
-                DMApage = DMAPageBox.SelectedValue == null ? 1 : (int)DMAPageBox.SelectedValue;
-                DMARefreshFilterAsync();
-            }
-        }
-        private void GBNSFWCheckbox_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!filterSelect && IsLoaded)
-            {
-                if (searched)
-                {
-                    filterSelect = true;
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBSortBox.SelectedIndex = 1;
-                    filterSelect = false;
-                }
-                GBSearchBar.Clear();
-                searched = false;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void NSFWCheckboxDMA_Checked(object sender, RoutedEventArgs e)
-        {
-            if (!DMAFilterSelect && IsLoaded)
-            {
-                if (searched)
-                {
-                    DMAFilterSelect = true;
-                    GBSortBox.ItemsSource = FilterBoxList;
-                    GBSortBox.SelectedIndex = 1;
-                    DMAFilterSelect = false;
-                }
-                DMASearchBar.Clear();
-                searched = false;
-                page = 1;
-                DMARefreshFilterAsync();
-            }
-        }
+        //private void GBPageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (!filterSelect && IsLoaded)
+        //    {
+        //        page = GBPageBox.SelectedValue == null ? 1 : (int)GBPageBox.SelectedValue;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void DMAPageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (!DMAFilterSelect && IsLoaded)
+        //    {
+        //        DMApage = DMAPageBox.SelectedValue == null ? 1 : (int)DMAPageBox.SelectedValue;
+        //        DMARefreshFilterAsync();
+        //    }
+        //}
+        //private void GBNSFWCheckbox_Checked(object sender, RoutedEventArgs e)
+        //{
+        //    if (!filterSelect && IsLoaded)
+        //    {
+        //        if (searched)
+        //        {
+        //            filterSelect = true;
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBSortBox.SelectedIndex = 1;
+        //            filterSelect = false;
+        //        }
+        //        GBSearchBar.Clear();
+        //        searched = false;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void NSFWCheckboxDMA_Checked(object sender, RoutedEventArgs e)
+        //{
+        //    if (!DMAFilterSelect && IsLoaded)
+        //    {
+        //        if (searched)
+        //        {
+        //            DMAFilterSelect = true;
+        //            GBSortBox.ItemsSource = FilterBoxList;
+        //            GBSortBox.SelectedIndex = 1;
+        //            DMAFilterSelect = false;
+        //        }
+        //        DMASearchBar.Clear();
+        //        searched = false;
+        //        page = 1;
+        //        DMARefreshFilterAsync();
+        //    }
+        //}
 
         /// <summary>
         /// セットアップ時にExecutable、Steamの設定とMM+、DMLのファイル存在チェックを行う
@@ -3152,53 +3149,53 @@ namespace DivaModManager
         }
 
         // call by GBSearchBar_KeyDown, GBSearchButton_Click
-        private void GBSearch()
-        {
-            if (!filterSelect && IsLoaded)
-            {
-                filterSelect = true;
-                GBSortBox.ItemsSource = FilterBoxListWhenSearched;
-                GBSortBox.SelectedIndex = 3;
-                // Set categories
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == 0))
-                    GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
-                else
-                    GBCatBox.ItemsSource = None;
-                GBCatBox.SelectedIndex = 0;
-                var cat = (GameBananaCategory)GBCatBox.SelectedValue;
-                if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
-                    GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
-                else
-                    GBSubCatBox.ItemsSource = None;
-                GBSubCatBox.SelectedIndex = 0;
-                filterSelect = false;
-                searched = true;
-                page = 1;
-                GBRefreshFilterAsync();
-            }
-        }
-        private void GBSearchBar_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-                GBSearch();
-        }
-        private static readonly List<string> FilterBoxList = new string[] { " Featured", " Recent", " Popular" }.ToList();
-        private static readonly List<string> FilterBoxListWhenSearched = new string[] { " Featured", " Recent", " Popular", " - - -" }.ToList();
+        //private void GBSearch()
+        //{
+        //    if (!filterSelect && IsLoaded)
+        //    {
+        //        filterSelect = true;
+        //        GBSortBox.ItemsSource = FilterBoxListWhenSearched;
+        //        GBSortBox.SelectedIndex = 3;
+        //        // Set categories
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == 0))
+        //            GBCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == 0).OrderBy(y => y.ID));
+        //        else
+        //            GBCatBox.ItemsSource = None;
+        //        GBCatBox.SelectedIndex = 0;
+        //        var cat = (GameBananaCategory)GBCatBox.SelectedValue;
+        //        if (cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Any(x => x.RootID == cat.ID))
+        //            GBSubCatBox.ItemsSource = All.Concat(cats[(GameFilter)GameBox.SelectedIndex][(Features.Feed.TypeFilter)GBTypeBox.SelectedIndex].Where(x => x.RootID == cat.ID).OrderBy(y => y.ID));
+        //        else
+        //            GBSubCatBox.ItemsSource = None;
+        //        GBSubCatBox.SelectedIndex = 0;
+        //        filterSelect = false;
+        //        searched = true;
+        //        page = 1;
+        //        GBRefreshFilterAsync();
+        //    }
+        //}
+        //private void GBSearchBar_KeyDown(object sender, KeyEventArgs e)
+        //{
+        //    if (e.Key == Key.Enter)
+        //        GBSearch();
+        //}
+        //private static readonly List<string> FilterBoxList = new string[] { " Featured", " Recent", " Popular" }.ToList();
+        //private static readonly List<string> FilterBoxListWhenSearched = new string[] { " Featured", " Recent", " Popular", " - - -" }.ToList();
 
-        private void GBSearchButton_Click(object sender, RoutedEventArgs e)
-        {
-            GBSearch();
-        }
-        private void DMASearchBar_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-                DMARefreshFilterAsync();
-        }
+        //private void GBSearchButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //    GBSearch();
+        //}
+        //private void DMASearchBar_KeyDown(object sender, KeyEventArgs e)
+        //{
+        //    if (e.Key == Key.Enter)
+        //        DMARefreshFilterAsync();
+        //}
 
-        private void DMASearchButton_Click(object sender, RoutedEventArgs e)
-        {
-            DMARefreshFilterAsync();
-        }
+        //private void DMASearchButton_Click(object sender, RoutedEventArgs e)
+        //{
+        //    DMARefreshFilterAsync();
+        //}
 
         private void ModGrid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
@@ -3457,7 +3454,7 @@ namespace DivaModManager
                     Global.ConfigJson.VersionColumnWidth = column.Width.DisplayValue;
                     break;
                 case "Site":
-                    Global.ConfigJson.SiteColumnWidth = column.Width.DisplayValue;
+                    //Global.ConfigJson.SiteColumnWidth = column.Width.DisplayValue;
                     break;
                 case "Category":
                     Global.ConfigJson.CategoryColumnWidth = column.Width.DisplayValue;
@@ -3720,7 +3717,7 @@ namespace DivaModManager
                         Global.ConfigJson.VersionColumnVisible = col.Visibility;
                         break;
                     case "Site":
-                        Global.ConfigJson.SiteColumnVisible = col.Visibility;
+                        //Global.ConfigJson.SiteColumnVisible = col.Visibility;
                         break;
                     case "Category":
                         Global.ConfigJson.CategoryColumnVisible = col.Visibility;
@@ -3767,8 +3764,8 @@ namespace DivaModManager
                             col.Visibility = col.Visibility == Visibility.Visible ? Visibility.Hidden : col.Visibility = Visibility.Visible;
                             break;
                         case "Site":
-                            col = GetDataGridColumnByName(ModGrid, "Site");
-                            col.Visibility = col.Visibility == Visibility.Visible ? Visibility.Hidden : col.Visibility = Visibility.Visible;
+                            //col = GetDataGridColumnByName(ModGrid, "Site");
+                            //col.Visibility = col.Visibility == Visibility.Visible ? Visibility.Hidden : col.Visibility = Visibility.Visible;
                             break;
                         case "Category":
                             col = GetDataGridColumnByName(ModGrid, "Category");
@@ -3845,20 +3842,20 @@ namespace DivaModManager
             Logger.WriteLine(string.Join(" ", MeInfo, $"Start."), LoggerType.Debug, param: ParamInfo);
 
 
-            // ブラウザタブ
+            // タブ
             ModManagerTab.IsEnabled = setEnabledFirst | isEnableTabs;
-            GBModBrowserTab.Visibility = Visibility.Visible;
-            GBModBrowserTab.IsEnabled = isDMLInstalled | isEnableTabs;
-            DMAModBrowserTab.Visibility = Visibility.Visible;
-            DMAModBrowserTab.IsEnabled = isDMLInstalled | isEnableTabs;
+            //GBModBrowserTab.Visibility = Visibility.Visible;
+            //GBModBrowserTab.IsEnabled = isDMLInstalled | isEnableTabs;
+            //DMAModBrowserTab.Visibility = Visibility.Visible;
+            //DMAModBrowserTab.IsEnabled = isDMLInstalled | isEnableTabs;
             //SongTab.Visibility = Visibility.Visible;
             //SongTab.IsEnabled = isDMLInstalled | isEnableTabs;
-            ModuleTab.Visibility = Visibility.Visible;
-            ModuleTab.IsEnabled = isDMLInstalled | isEnableTabs;
+            //ModuleTab.Visibility = Visibility.Visible;
+            //ModuleTab.IsEnabled = isDMLInstalled | isEnableTabs;
             OptionTab.Visibility = isWine ? Visibility.Hidden : Visibility.Visible;
             OptionTab.IsEnabled = setEnabledFirst && !isWine;
-            DebugTabItem.Visibility = isWine ? Visibility.Hidden : (Logger.Mode != Features.Debug.Logger.DEBUG_MODE.NORMAL ? Visibility.Visible : Visibility.Hidden);
-            DebugTabItem.IsEnabled = setEnabledFirst && !isWine;
+            //DebugTabItem.Visibility = isWine ? Visibility.Hidden : (Logger.Mode != Features.Debug.Logger.DEBUG_MODE.NORMAL ? Visibility.Visible : Visibility.Hidden);
+            //DebugTabItem.IsEnabled = setEnabledFirst && !isWine;
 
             // 上部コントロール
             GameBox.IsEnabled = isMMPInstalled;
@@ -3866,10 +3863,14 @@ namespace DivaModManager
             EditLoadoutsButton.IsEnabled = isDMLInstalled;
             SetupButton.IsEnabled = setEnabledFirst && !isWine;
             LaunchButton.IsEnabled = isMMPInstalled;
-            //DMLConsoleBox.IsEnabled = isDMLInstalled;
             DMLConsoleBox.IsEnabled = false;
-            CoreUpdateButton.IsEnabled = setEnabledFirst && !isWine;
+            CoreUpdateButton.IsEnabled = false;
             LoadoutBox.IsEnabled = isDMLInstalled;
+
+            // 右上アイコン
+            DmmFolderButton.IsEnabled = setEnabledFirst;
+            //GitHubButton.IsEnabled = setEnabledFirst;
+            //DiscordButton.IsEnabled = setEnabledFirst;
 
             // Modリスト上部検索/フィルタ関連
             SearchModListButton.IsEnabled = isDMLInstalled;
@@ -3881,40 +3882,38 @@ namespace DivaModManager
             VisibleColumnComboBox.IsEnabled = isDMLInstalled;
             ModGridScreenShotButton.IsEnabled = isDMLInstalled;
 
-            // Modグリッド
+            // Modsタブ
             ModGrid.IsEnabled = isDMLInstalled;
 
-            GBSearchBar.IsEnabled = isDMLInstalled;
-            GBSearchButton.IsEnabled = isDMLInstalled;
-            GBSortBox.IsEnabled = isDMLInstalled;
-            GBTypeBox.IsEnabled = isDMLInstalled;
-            GBCatBox.IsEnabled = isDMLInstalled;
-            GBSubCatBox.IsEnabled = isDMLInstalled;
-            GBPageLeft.IsEnabled = isDMLInstalled && page > 1;
-            GBPageRight.IsEnabled = FeedGenerator.CurrentFeed == null ? false : isDMLInstalled && page < FeedGenerator.CurrentFeed.TotalPages;
-            GBPageBox.IsEnabled = isDMLInstalled;
-            GBPerPageBox.IsEnabled = isDMLInstalled;
-            GBCacheUseCheckBox.IsEnabled = isDMLInstalled;
-            GBClearCacheButton.IsEnabled = isDMLInstalled;
-            GBNSFWCheckbox.IsEnabled = isDMLInstalled;
+            // GameBananaタブ
+            //GBSearchBar.IsEnabled = isDMLInstalled;
+            //GBSearchButton.IsEnabled = isDMLInstalled;
+            //GBSortBox.IsEnabled = isDMLInstalled;
+            //GBTypeBox.IsEnabled = isDMLInstalled;
+            //GBCatBox.IsEnabled = isDMLInstalled;
+            //GBSubCatBox.IsEnabled = isDMLInstalled;
+            //GBPageLeft.IsEnabled = isDMLInstalled && page > 1;
+            //GBPageRight.IsEnabled = FeedGenerator.CurrentFeed == null ? false : isDMLInstalled && page < FeedGenerator.CurrentFeed.TotalPages;
+            //GBPageBox.IsEnabled = isDMLInstalled;
+            //GBPerPageBox.IsEnabled = isDMLInstalled;
+            //GBCacheUseCheckBox.IsEnabled = isDMLInstalled;
+            //GBClearCacheButton.IsEnabled = isDMLInstalled;
+            //GBNSFWCheckbox.IsEnabled = isDMLInstalled;
 
-            DMASearchBar.IsEnabled = isDMLInstalled;
-            DMASearchButton.IsEnabled = isDMLInstalled;
-            DMASortBox.IsEnabled = isDMLInstalled;
-            DMAFilterBox.IsEnabled = isDMLInstalled;
-            DMACacheUseCheckBox.IsEnabled = isDMLInstalled;
-            DMAClearCacheButton.IsEnabled = isDMLInstalled;
-            DMAPageLeft.IsEnabled = isDMLInstalled && DMApage > 1;
-            DMAPageRight.IsEnabled = DMAFeedGenerator.CurrentFeed == null ? false : isDMLInstalled && DMApage < DMAFeedGenerator.CurrentFeed.TotalPages;
-            DMAPageBox.IsEnabled = isDMLInstalled;
-            DMAPerPageBox.IsEnabled = isDMLInstalled;
+            // DivaModArchiveタブ
+            //DMASearchBar.IsEnabled = isDMLInstalled;
+            //DMASearchButton.IsEnabled = isDMLInstalled;
+            //DMASortBox.IsEnabled = isDMLInstalled;
+            //DMAFilterBox.IsEnabled = isDMLInstalled;
+            //DMACacheUseCheckBox.IsEnabled = isDMLInstalled;
+            //DMAClearCacheButton.IsEnabled = isDMLInstalled;
+            //DMAPageLeft.IsEnabled = isDMLInstalled && DMApage > 1;
+            //DMAPageRight.IsEnabled = DMAFeedGenerator.CurrentFeed == null ? false : isDMLInstalled && DMApage < DMAFeedGenerator.CurrentFeed.TotalPages;
+            //DMAPageBox.IsEnabled = isDMLInstalled;
+            //DMAPerPageBox.IsEnabled = isDMLInstalled;
 
             // Optionタブ
             OneClickInstallButton.IsEnabled = setEnabledFirst;
-
-            //DmmFolderButton.IsEnabled = setEnabledFirst;
-            //GitHubButton.IsEnabled = setEnabledFirst;
-            //DiscordButton.IsEnabled = setEnabledFirst;
 
             Logger.WriteLine(string.Join(" ", MeInfo, $"End."), LoggerType.Debug, param: ParamInfo);
         }
@@ -4300,6 +4299,14 @@ namespace DivaModManager
             DMA_API_CACHE_HOURS = 0;
             DMA_IMAGE_CACHE_HOURS = 0;
             Global.ConfigJson.DMACacheUse = false;
+        }
+
+        private void MainWindow_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

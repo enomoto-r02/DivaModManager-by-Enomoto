@@ -6,7 +6,8 @@
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d" Background="#202020" ResizeMode="NoResize" FontFamily="{StaticResource DmmFont}"
         Title="TitleText"  SizeToContent="WidthAndHeight"
-        Keyboard.KeyDown="Window_KeyDown" MinWidth="350" MinHeight="150">
+        Keyboard.KeyDown="Window_KeyDown" MinWidth="350" MinHeight="150"
+        SourceInitialized="DmmMessageWindowYesNo_SourceInitialized">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>

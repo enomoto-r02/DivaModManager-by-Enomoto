@@ -1,7 +1,11 @@
-﻿using System.ComponentModel;
+﻿using DivaModManager.Common.Helpers;
+using System;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 
 #nullable enable
 
@@ -33,6 +37,14 @@ namespace DivaModManager.Features.Extract
         private void Window_Closing(object sender, CancelEventArgs e)
         {
             cancellationTokenSource.Cancel();
+        }
+
+        private void ExtractProgress_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 

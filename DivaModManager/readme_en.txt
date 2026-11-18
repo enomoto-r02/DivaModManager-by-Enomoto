@@ -1,47 +1,41 @@
 
-DivaModManager by Enomoto v1.3.1.35
+DivaModManager Offline v1.3.1.36 (RC1)
 
-## Notice (Please Read)
+## Notes (Please Read Carefully)
 
-* Use this software at your own risk.
-* The author assumes no liability whatsoever for any issues arising from the use of this program.
+* Use at your own risk.
+* The author assumes no responsibility whatsoever for any damage or issues that may occur as a result of using this program.
+* Platforms other than Windows are not supported.
 
 ## Tested Environment
 
-* Windows 11 Home 25H2
+* Windows 11 Home 26H2
 
-## Changes
+## Features
 
-* Please refer to GitHub or GameBanana for previous versions.
-* This section describes changes since the previous recommended release (excluding alpha and beta versions).
+The software is based on DivaModManage (developed by TekkaGB) and DivaModManage by Enomoto,
+with the purpose of removing online connectivity features to enable offline operation.
 
-### About Internal Processing
+Therefore, the following features have been removed:
 
-* Major internal revisions have been made, too extensive to list in full.
+- Features that require an online connection
+  - Update checks for DivaModLoader and DivaModManager by Enomoto at startup
+  - All functions of the GameBanana Mods tab and DMA Mods tab
+  - Mod installation using One‑Click
+    - The tool does not download, unzip, or install mods. However, because the One‑Click setting is referenced by Rust4DIVA and other ModManagers, the ON/OFF toggle for this setting will continue to be available.
+  - Automatic installation of DivaModLoader on first launch
+  - Launching MM+ via Steam
+  - Mod Update from the right‑click menu of each mod
 
-### Implemented a Cache System to Reduce Access Frequency to GameBanana and DivaModArchive and Improve Loading Speed
+- Unzipping mods
+  - Drag‑and‑drop mod installation
 
-* If your network connection is slow or when using the "GameBanana" tab, the initial loading may be slower than in previous versions. Cache files will also accumulate in the DivaModManager/cache folder.
-* Once the cache has been generated, faster loading times and reduced excessive API access can be expected.
-* It is always enabled in the Mods tab to reduce server load.
-* The following cache retention periods are currently configured:
-  GameBanana and DivaModArchive API cache: 3 hours
-  GameBanana and DivaModArchive image cache: 72 hours
+- Other experimental
+  - features that were implemented in beta, such as the Song tab and Module tab
 
-### Added an Experimental Module Tab
+We will treat "DivaModManager Offline" as the latest version.
+Therefore, depending on the environment and external services, some features of "DivaModManager by Enomoto" may still be usable; however,
+we will not actively update, fix bugs, or provide support in principle going forward.
 
-* Please refer to GitHub for usage instructions.
-* This feature is intended for advanced Mod users, so please refrain from asking questions about it.
-
-### Included an Error Report Template
-
-* If you encounter a reproducible error, it would be helpful if you could report it using the included template.
-
-### Updated the UI
-
-* Considered the screen size of the Steam Deck (I wish I had a Steam Deck or a Steam Machine.)
-
-### Added GitHub Sponsors Messages and Links
-
-* Your support would be greatly appreciated.
+Thank you for your continued patronage of "DivaModManager by Enomoto."
 
