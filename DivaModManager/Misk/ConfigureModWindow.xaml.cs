@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using Tomlyn;
 
 namespace DivaModManager.Misk
@@ -48,6 +50,13 @@ namespace DivaModManager.Misk
             File.WriteAllText(configPath, ConfigBox.Text);
             Logger.WriteLine($"Successfully saved config!", LoggerType.Info);
             Close();
+        }
+        private void ConfigureModWindow_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

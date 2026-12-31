@@ -1,9 +1,12 @@
 ﻿using DivaModManager.Common.Helpers;
 using DivaModManager.Features.Extract;
 using DivaModManager.Models;
+using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace DivaModManager
@@ -70,6 +73,13 @@ namespace DivaModManager
         private void No_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+        private void DownloadWindow_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

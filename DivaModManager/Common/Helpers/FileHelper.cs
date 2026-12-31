@@ -1,6 +1,7 @@
 ﻿using DivaModManager.Common.Config;
 using DivaModManager.Features.Debug;
 using DivaModManager.Features.Extract;
+using Microsoft.VisualBasic.FileIO;
 using Microsoft.Win32.SafeHandles;
 using System;
 using System.Collections.Generic;
@@ -327,7 +328,7 @@ namespace DivaModManager.Common.Helpers
             }
             catch (Exception ex)
             {
-                Logger.WriteLine($"{MeInfo} Exception.", LoggerType.Debug);
+                Logger.WriteLine($"{MeInfo} Exception.\nMessage:{ex.Message}\n\nStackTrace:{ex.StackTrace}", LoggerType.Debug);
             }
 
             //Logger.WriteLine($"{MeInfo} End, Return:{ret}", LoggerType.Debug);
@@ -980,31 +981,6 @@ namespace DivaModManager.Common.Helpers
             return fileSystemInfo;
         }
 
-        //public static int GetFilesAndDirectoriesCount(string path, List<string> SkipFileWhenSizeCheckPathList = null)
-        //{
-        //    var dirInfo = new DirectoryInfo(path);
-
-        //    int ret = 0;
-        //    foreach (FileInfo fi in dirInfo.GetFiles())
-        //    {
-        //        var sumFlg = true;
-        //        if (SkipFileWhenSizeCheckPathList != null)
-        //        {
-        //            sumFlg = !SkipFileWhenSizeCheckPathList.Where(x => FileHelper.PathStartsWith(fi.FullName, x)).Any();
-        //        }
-        //        if (sumFlg)
-        //        {
-        //            ret++;
-        //        }
-        //    }
-        //    foreach (DirectoryInfo di in dirInfo.GetDirectories())
-        //    {
-        //        ret++;
-        //        ret += GetFilesAndDirectoriesCount(di.FullName, SkipFileWhenSizeCheckPathList);
-        //    }
-        //    return ret;
-        //}
-
         /// <summary>
         /// 対象ディレクトリパス内にあるファイル数＋ディレクトリ数を取得する(再帰)
         /// </summary>
@@ -1093,8 +1069,6 @@ namespace DivaModManager.Common.Helpers
         /// </summary>
         /// <param name="path"></param>
         /// <returns></returns>
-        /// todo: いずれGetDirectorySizeAsync、GetFilesAndDirectoriesCountAsyncかそれに近いメソッドを作り置き換える
-        [Obsolete("'GetFilesAndDirectoriesCountAsyncを使用するか、新規に実装してください。")]
         public static long GetFileSize(string path, [CallerMemberName] string caller = "")
         {
             string MeInfo = Logger.GetMeInfo(new StackFrame());
@@ -1127,7 +1101,7 @@ namespace DivaModManager.Common.Helpers
             try
             {
                 var fullPath = Path.GetFullPath(path);
-                return new DirectoryInfo(fullPath).GetFiles("*", SearchOption.AllDirectories).Length;
+                return new DirectoryInfo(fullPath).GetFiles("*", System.IO.SearchOption.AllDirectories).Length;
             }
             catch (Exception ex)
             {
@@ -1142,7 +1116,6 @@ namespace DivaModManager.Common.Helpers
         /// </summary>
         /// <param name="path"></param>
         /// <returns></returns>
-        [Obsolete("'GetDirectorySizeまたはGetDirectorySizeAsyncを使用するか、新規に実装してください。")]
         public static long GetDirectoriesSize(string path, [CallerMemberName] string caller = "")
         {
             string MeInfo = Logger.GetMeInfo(new StackFrame());
@@ -1294,7 +1267,7 @@ namespace DivaModManager.Common.Helpers
 
             try
             {
-                foreach (var entry in directory.EnumerateFileSystemInfos("*", SearchOption.TopDirectoryOnly))
+                foreach (var entry in directory.EnumerateFileSystemInfos("*", System.IO.SearchOption.TopDirectoryOnly))
                 {
                     if (IsUnsafeFileSystemInfo(entry, out reason))
                         return true;
@@ -1477,7 +1450,7 @@ namespace DivaModManager.Common.Helpers
             // 呼び出し元 (DeleteDirectory) で IsDivaModFileOrDirectory + TryFindUnsafeFileSystemReference の事前検証済み
             try
             {
-                foreach (var file in Directory.GetFiles(path, "*", SearchOption.TopDirectoryOnly))
+                foreach (var file in Directory.GetFiles(path, "*", System.IO.SearchOption.TopDirectoryOnly))
                 {
                     if (!DeleteFile(file))
                     {
@@ -1486,7 +1459,7 @@ namespace DivaModManager.Common.Helpers
                     }
                 }
 
-                foreach (var dir in Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly))
+                foreach (var dir in Directory.GetDirectories(path, "*", System.IO.SearchOption.TopDirectoryOnly))
                 {
                     if (!DeleteDirectoryRecursiveSafe(dir, depth + 1, caller))
                         return false;
@@ -1498,8 +1471,9 @@ namespace DivaModManager.Common.Helpers
                     var fullPath = Path.GetFullPath(path);
                     Logger.WriteLine($"DeleteDirectoryRecursiveSafe: Directory info for '{path}': fullPath='{fullPath}', Attributes={info.Attributes}, LinkTarget={info.LinkTarget ?? "null"}", LoggerType.Debug);
 
-                    Directory.Delete(path);
-                    Logger.WriteLine($"DeleteDirectoryRecursiveSafe: Directory info for '{path}'", LoggerType.Debug);
+                    //Directory.Delete(path);
+                    FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                    Logger.WriteLine($"DeleteDirectoryRecursiveSafe: Directory info for '{path}'", LoggerType.Debug);   
                 }
 
                 return true;

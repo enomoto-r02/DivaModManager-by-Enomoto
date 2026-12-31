@@ -2,13 +2,11 @@
 using DivaModManager.Common.Helpers;
 using DivaModManager.Features.Debug;
 using DivaModManager.Features.Download;
-using DivaModManager.Features.Extract;
 using DivaModManager.Misk;
 using Octokit;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -23,7 +21,7 @@ namespace DivaModManager.Features.DMM
 {
     public class DMMUpdater
     {
-        private static readonly string MODULE_NAME = "DivaModManager by Enomoto";
+        private static readonly string MODULE_NAME = "DivaModManager Offline";
 
         private static ProgressBox progressBox;
         private static GitHubClient client;
@@ -50,7 +48,7 @@ namespace DivaModManager.Features.DMM
             var owner = "enomoto-r02";
             var repo = "DivaModManager-by-Enomoto";
             var timeout = TimeSpan.FromSeconds(Global.ConfigToml.GitHubApiTimeoutSec);
-            Logger.WriteLine($"Download DivaModManager by Enomoto from Github. (This timeout is {timeout} seconds.)", LoggerType.Debug);
+            Logger.WriteLine($"Download DivaModManager Offline from Github. (This timeout is {timeout} seconds.)", LoggerType.Debug);
 
             Release release = new();
             try
@@ -65,7 +63,7 @@ namespace DivaModManager.Features.DMM
                 }
                 if (UpdateAvailable(onlineVersion, localVersion))
                 {
-                    UpdateChangelogBox notification = new(release, "DivaModManager by Enomoto", $"A new version of DivaModManager by Enomoto is available (v{onlineVersion})!", null, false);
+                    UpdateChangelogBox notification = new(release, "DivaModManager Offline", $"A new version of DivaModManager Offline is available (v{onlineVersion})!", null, false);
                     notification.ShowDialog();
                     notification.Activate();
                     if (notification.YesNo)
@@ -123,12 +121,12 @@ namespace DivaModManager.Features.DMM
                     }
                     else
                     {
-                        Logger.WriteLine($"Update for DivaModManager by Enomoto {onlineVersion} cancelled.", LoggerType.Info);
+                        Logger.WriteLine($"Update for DivaModManager Offline {onlineVersion} cancelled.", LoggerType.Info);
                     }
                 }
                 else
-                { 
-                    Logger.WriteLine($"No update for DivaModManager by Enomoto {onlineVersion} available.", LoggerType.Info);
+                {
+                    Logger.WriteLine($"No update for DivaModManager Offline {onlineVersion} available.", LoggerType.Info);
                 }
             }
             catch (AggregateException)
@@ -164,7 +162,7 @@ namespace DivaModManager.Features.DMM
                 progressBox = new ProgressBox(cancellationToken);
                 progressBox.progressBar.Value = 0;
                 progressBox.progressText.Text = $"Downloading {fileName}";
-                progressBox.Title = "DivaModManager by Enomoto Update Progress";
+                progressBox.Title = "DivaModManager Offline Update Progress";
                 progressBox.finished = false;
                 progressBox.Show();
                 progressBox.Activate();

@@ -16,33 +16,15 @@ Please refrain from contacting SEGA Corporation with any inquiries.
     License(Local File)  : GPL-3.0 license (DivaModManager).txt
 
 導入方法などは上記URLを参照してください。
-本ソフトウェアの設定ファイルの主要な部分は上記ソフトウェアと同じものであり、後方互換性を有しております。
-しかし今後のアップデートにて互換性が無くなる場合がありますのでご注意ください。
 必要に応じて適時、設定ファイルや実行ファイルのバックアップをお願いいたします。
-
------ 同梱しているファイル -------------------------
-
-・7-Zip および 7z.exe(26.01)
-    HomePage : https://www.7-zip.org/
-    HomePage(JP) : https://7-zip.opensource.jp/
-    License(7-Zip GNU LGPL License) : https://7-zip.opensource.jp/license.txt
-    License(Local File)  : GNU LGPL License (7-Zip).txt
-
-本ソフトウェアは7z形式のアーカイブ解凍時に、同梱している 7-Zip および 7z.exe(26.01) を外部プロセスとして使用しています。
-7-Zipはオープンソースのフリーソフトウェアです。
-本ソフトウェアは7-ZipのGNU LGPLライセンスに基づき、再配布を行っております。
-また本ソフトウェアで動作確認をしているのは上記に記載しているバージョンのみで、例えば異なるバージョンを使用した場合の動作については保証しません。
-また今後のアップデートにて同梱するバージョンなどを変更する場合がありますが、本ソフトウェア内ではバージョンアップの確認は行いません。
 
 ----- 関連するソフトウェア -------------------------
 
 ・DivaModLoader
     HomePage : https://github.com/blueskythlikesclouds/DivaModLoader
 
-本ソフトウェアは起動時にユーザーがインストール済みのDivaModLoaderのファイルを確認し
-必要に応じてユーザーに確認した上でGitHub上のアップデートファイルをダウンロードおよびインストールを行います。
-また本ソフトウェアの実行中は上記ソフトウェアの設定ファイルを適時編集しております。
-このアップデートファイルのチェック等に関しては本ソフトウェアと同じディレクトリにあるtomlファイルにて、設定の変更が可能です。
+本ソフトウェアは上記ソフトウェアがインストールされている前提で動作します。
+また本ソフトウェアの実行中は上記ソフトウェアの設定ファイル(config.toml)を適時編集しております。
 
 ----- ライブラリ一覧 -------------------------
 
@@ -61,16 +43,6 @@ Please refrain from contacting SEGA Corporation with any inquiries.
     License(BSD 3-Clause License) : https://www.nuget.org/packages/gong-wpf-dragdrop/4.0.0/license
     License(Local File)  : BSD 3-Clause License.txt
 
-・Octokit (14.0.0)
-    HomePage : https://github.com/octokit/octokit.net
-    License(MIT License) : https://licenses.nuget.org/MIT
-    License(Local File)  : MIT License.txt
-
-・SharpCompress (0.49.1)
-    HomePage : https://github.com/adamhathcock/sharpcompress
-    License(MIT License) : https://licenses.nuget.org/MIT
-    License(Local File)  : MIT License.txt
-
 ・Tomlyn (0.19.0)
     HomePage : https://github.com/xoofx/Tomlyn
     License(BSD 2-Clause license) : https://licenses.nuget.org/BSD-2-Clause
@@ -88,4 +60,3 @@ Please refrain from contacting SEGA Corporation with any inquiries.
     License(License) : https://fontawesome.com/icons/packs/classic
     License(Local File)  : LICENSE(fontawesome).txt
      * ライセンスに則る形で、色の反転及びpngに変更して使用しています
-

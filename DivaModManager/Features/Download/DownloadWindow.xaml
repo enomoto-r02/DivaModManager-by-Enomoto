@@ -5,7 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DivaModManager" WindowStartupLocation="CenterScreen"
         mc:Ignorable="d" Background="#202020" ResizeMode="NoResize" FontFamily="{StaticResource DmmFont}"
-        Title="Download" SizeToContent="Height" Width="375">
+        Title="Download" SizeToContent="Height" Width="375"
+        SourceInitialized="DownloadWindow_SourceInitialized">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="0.5*"/>

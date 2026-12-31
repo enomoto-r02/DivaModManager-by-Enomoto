@@ -1,6 +1,9 @@
 ﻿using DivaModManager.Common.Helpers;
+using System;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace DivaModManager.Common.MessageWindow
 {
@@ -61,6 +64,13 @@ namespace DivaModManager.Common.MessageWindow
                 IsCancel = true;
                 Close();
             }
+        }
+        private void DmmMessageWindowYesNoOpen_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

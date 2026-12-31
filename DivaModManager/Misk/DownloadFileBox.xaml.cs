@@ -1,6 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using DivaModManager.Common.Helpers;
+using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
 
 namespace DivaModManager.Misk
 {
@@ -33,6 +37,13 @@ namespace DivaModManager.Misk
         private void CancelButton_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+        private void DownloadFileBox_SourceInitialized(object? sender, EventArgs e)
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            SolidColorBrush brush = new SolidColorBrush(Color.FromRgb(20, 20, 20));
+            WindowHelper.SetTitleBarColorFromBrush(hwnd, brush);
         }
     }
 }

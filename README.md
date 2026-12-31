@@ -1,44 +1,80 @@
-# DivaModManager-by-Enomoto  
-### Overview  
-This tool is based on [Tekka's Diva Mod Manager](https://github.com/TekkaGB/DivaModManager) v1.3.1, with bug fixes and minor feature additions made by Enomoto.
-Please note that this is not an official successor to DMM.
-Depending on future updates to the original DMM, compatibility may be lost.
 
-For an overview and basic operation, please refer to the [original Diva Mod Manager page](https://github.com/TekkaGB/DivaModManager).
+## 注意事項
+自己責任で使用してください。
 
-### Changes in Version from the Original v1.3.1
-- Added support for checking multiple mods
-- Added support for dragging and moving multiple mods
-- Added a filter function by mod
-- Added 'Primary' column and 'Note' column and 'Category' and 'Size' column.
-  When you enter information in the Priority or Category or Note column, a file named config_e.toml will be generated in each mod's folder.
-  config_e.toml file contains the contents of the Priority and Note columns, so it can be safely deleted when, for example, restoring DMM to its original version.
-  When the value of Priority is negative, it will be set below the blank during sorting.
-- Fixed so that the dropped files are not deleted when installing the MOD via drag and drop.
-- Made it possible to move columns by dragging
-- Added a dropdown to show/hide columns
-- You can open the corresponding mod folder by double-clicking the name field or by selecting the row and pressing the Enter key.
-- Column width can now be changed and retained.
-- Improved mod list display and scrolling speed
-- Added "Move to Top" and "Move to Bottom" options to the context menu
-- Added the AddToTop setting in Config.json, allowing users to choose whether newly added mods appear at the top or bottom of the list
-- Disabled update checks on startup to speed up the launch process (press the "Update" button manually if you wish to update)
-- Fixed an issue that corrupted the include line in config.toml
-- Added a confirmation popup when sorting
-- Added a feature to update mods individually (now possible via right-click)
-- Fixed an issue where checked states were not correctly reflected in each mod's config.toml when changing loadouts
-- Added a loadout copy feature
-- Fixed an issue where searching with a single quotation mark (') in the GAMEBANANA tab caused an error
-- Fix for the issue where the tool does not start when the contents of config.toml in the MOD folder are blank.
-- Fixed an issue where only the first MOD would be selected when multiple versions were available during DMA's one-click installation.
-- Changed the minimum window size to 1280x720 (as the layout breaks at 1160x750). If you experience any issues related to resolution, please let us know.
-- Added a link to the GitHub page.
-- Added an icon to display the DMM folder.
-- Major internal processing changes (AI-assisted refactoring including async processing)
+## 概要
+本ソフトウェアは[TekkaGB氏のDivaModManager](https://github.com/TekkaGB/DivaModManager)をベースにパフォーマンスの向上や機能追加等を行ったものです。</br>
+オリジナルのDivaModManagerを上書きして動くようにしているつもりですが、上書き前にバックアップを取るようお願いします。
 
-### Notes  
-- Before use, please back up the original files (exe and Config.json) so that you can revert to the previous version if needed.
-- The current version is compatible with the original v1.3.1, but future updates may break compatibility.
-- Please refer to Github for the detailed changes in each version.
+#### 動作について
+ネイティブなWindows 11のみを動作対象としています。</br>
+Mac、Linux、SteamDeck、WineやProton、他の環境は動作対象外です。
 
-Please keep this in mind. If you encounter any issues, please let me know.
+#### その他
+- 依存している外部サービス等の影響で動作しなくなる場合があります。
+- 個人開発のため、プルリクエスト等については対応できない場合があります。
+- ソースの流用等はライセンスに基づく形でご使用ください。
+
+## よくある質問
+
+#### [質問 1]
+メッセージ「[WINDOW-0011] Extraction may have failed (SIZE_UNMATCH)」が表示されます。
+
+#### [回答 1]
+以下の手順を行ってみてください。
+
+1 DivaModManagerの配置を、より浅い階層に移動してください。</br
+以下のようなディレクトリに配置されている場合、このエラーメッセージが表示されやすくなります。</br>
+> C:\Program Files (x86)\Steam\steamapps\common\Hatsune Miku Project DIVA Mega Mix Plus\DivaModManager
+
+その場合、DivaModManagerフォルダを以下のような場所へ移動してください</br>
+> C:\DivaModManager
+
+2 上記で問題が解決しない場合は、DivaModManagerを経由せずにブラウザからModをダウンロードし、手動で解凍して配置してください。
+
+#### [質問 2]
+Windows 以外の環境、例えば Linux、Steam Deck、Mac、仮想環境（Wine または Proton）では動作しますか？</br>
+それらのサポートの予定はありますか？
+
+#### [回答 2]
+動作しません。サポートする予定はありません。
+
+## Notice
+Use at your own risk.
+
+## Overview
+This software is based on [TekkaGB's DivaModManager]((https://github.com/TekkaGB/DivaModManager)) and has been enhanced for performance improvements and additional features.</br>
+We intend for this version to overwrite and run in place of the original; however, please back up your data before overwriting.
+
+#### System Requirements
+This software is designed to run only on native Windows 11.</br>
+Mac, Linux, SteamDeck, Wine, Proton, or any other environments are not supported.
+
+#### Notes  
+- The software may stop working due to dependencies on external services.
+- Because this is a personal project, we may not be able to respond to pull requests or similar requests.
+- Please use the source code in accordance with its license terms.
+
+## Troubleshooting & Compatibility
+
+#### [Question 1]
+The message "[WINDOW-0011] Extraction may have failed (SIZE_UNMATCH)" appears.
+
+#### [Answer 1]
+Please follow the steps below.
+
+1 Move the DivaModManager directory to a shallower folder hierarchy.</br>
+For example, if it is located in a directory such as the one shown below, this error message is more likely to appear.
+> C:\Program Files (x86)\Steam\steamapps\common\Hatsune Miku Project DIVA Mega Mix Plus\DivaModManager
+
+In that case, move the DivaModManager folder to a location like the following
+> C:\DivaModManager
+
+2 If moving the folder as described in step 1 does not resolve the issue, please download the Mod from the browser instead of using DivaModManager, then manually extract and place it.
+
+#### [Question 2]
+Will it work on environments other than Windows, such as Linux, Steam Deck, Mac, or virtual environments (Wine or Proton)?</br>
+Is there any plan to support them?
+
+#### [Answer 2]
+It does not work. There are no plans to support it.

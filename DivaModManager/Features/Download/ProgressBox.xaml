@@ -5,7 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DivaModManager" WindowStartupLocation="CenterScreen"
         mc:Ignorable="d" Background="#202020" Closing="Window_Closing" FontFamily="{StaticResource DmmFont}"
-        Title="ProgressBox" Height="160" Width="500" ResizeMode="CanMinimize">
+        Title="ProgressBox" Height="160" Width="500" ResizeMode="CanMinimize"
+        SourceInitialized="ProgressBox_SourceInitialized"
+        >
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition/>

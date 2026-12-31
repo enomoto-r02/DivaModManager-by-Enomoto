@@ -8,7 +8,9 @@
         mc:Ignorable="d"
         Title="Diva Mod Manager by Enomoto" WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize" MinWidth="600" FontFamily="{StaticResource DmmFont}"
-        Background="#202020" ShowActivated="True" Closing="Window_Closing" SizeToContent="WidthAndHeight">
+        Background="#202020" ShowActivated="True" Closing="Window_Closing" SizeToContent="WidthAndHeight"
+        SourceInitialized="DownloadFileBoxDMA_SourceInitialized"
+        >
     <Window.Resources>
         <DataTemplate x:Key="FileTemplate">
             <Button Click="SelectButton_Click"  Margin="5" HorizontalContentAlignment="Stretch" Background="#494949">

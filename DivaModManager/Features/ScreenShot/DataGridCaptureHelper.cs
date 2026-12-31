@@ -450,8 +450,8 @@ public static class DataGridCaptureHelper
             {
                 var enc = new PngBitmapEncoder();
                 enc.Frames.Add(frame);
-                using (var fs = new FileStream(filePath, FileMode.Create))
-                    enc.Save(fs);
+                using var fs = new FileStream(filePath, FileMode.Create);
+                enc.Save(fs);
             });
 
             startRow += lines;

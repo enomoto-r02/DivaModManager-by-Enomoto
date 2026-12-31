@@ -93,28 +93,28 @@ namespace DivaModManager.Common.Config
         private bool? _LanguageDialog { get; set; } = true;
 
         [DataMember(Name = "divamodloader_update_check")]
-        [DataMemberCommentEN("Check for updates to DivaModLoader when the tool starts.\nDefault : true")]
-        [DataMemberCommentJP("ツールの起動時にDivaModLoader のアップデートを確認します。\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nCheck for updates to DivaModLoader when the tool starts.\nDefault : false")]
+        [DataMemberCommentJP("現在使用されておりません\nツールの起動時にDivaModLoader のアップデートを確認します。\nDefault：false")]
         public bool DivaModLoaderUpdateCheck
         {
             get { return _DivaModLoaderUpdateCheck != null && (bool)_DivaModLoaderUpdateCheck; }
             set { _DivaModLoaderUpdateCheck = value; }
         }
-        private bool? _DivaModLoaderUpdateCheck { get; set; } = true;
+        private bool? _DivaModLoaderUpdateCheck { get; set; } = false;
 
         [DataMember(Name = "divamodmanager_update_check")]
-        [DataMemberCommentEN("Check for updates to DivaModManager by Enomoto when the tool starts.\nDefault : true")]
-        [DataMemberCommentJP("ツールの起動時にDivaModManager by Enomoto のアップデートを確認します。\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nCheck for updates to DivaModManager Offline when the tool starts.\nDefault : false")]
+        [DataMemberCommentJP("現在使用されておりません\nツールの起動時にDivaModManager Offline のアップデートを確認します。\nDefault：false")]
         public bool DivaModManagerUpdateCheck
         {
             get { return _DivaModManagerUpdateCheck != null && (bool)_DivaModManagerUpdateCheck; }
             set { _DivaModManagerUpdateCheck = value; }
         }
-        private bool? _DivaModManagerUpdateCheck { get; set; } = true;
+        private bool? _DivaModManagerUpdateCheck { get; set; } = false;
 
         [DataMember(Name = "github_api_timeout")]
-        [DataMemberCommentEN("GitHub API timeout in seconds.\n(we are currently testing whether this parameter works as expected)\nDefault : 100")]
-        [DataMemberCommentJP("GitHub API のタイムアウト（単位：秒）\n（現在、このパラメータが期待どおりに動作するかどうかをテスト中です）\nDefault：100")]
+        [DataMemberCommentEN("Currently not in use\nGitHub API timeout in seconds.\n(we are currently testing whether this parameter works as expected)\nDefault : 100")]
+        [DataMemberCommentJP("現在使用されておりません\nGitHub API のタイムアウト（単位：秒）\n（現在、このパラメータが期待どおりに動作するかどうかをテスト中です）\nDefault：100")]
         public int GitHubApiTimeoutSec
         {
             get { return _GitHubApiTimeoutSec == null ? 100 : (int)_GitHubApiTimeoutSec; }
@@ -123,8 +123,8 @@ namespace DivaModManager.Common.Config
         private int? _GitHubApiTimeoutSec { get; set; } = 100;
 
         [DataMember(Name = "gamebanana_api_timeout")]
-        [DataMemberCommentEN("GameBanana API timeout in seconds.\n(we are currently testing whether this parameter works as expected)\nDefault : 100")]
-        [DataMemberCommentJP("GameBanana API のタイムアウト（単位：秒）（現在、このパラメータが期待どおりに動作するかどうかをテスト中です）\nDefault：100")]
+        [DataMemberCommentEN("Currently not in use\nGameBanana API timeout in seconds.\n(we are currently testing whether this parameter works as expected)\nDefault : 100")]
+        [DataMemberCommentJP("現在使用されておりません\nGameBanana API のタイムアウト（単位：秒）（現在、このパラメータが期待どおりに動作するかどうかをテスト中です）\nDefault：100")]
         public int GameBananaApiTimeoutSec
         {
             get { return _GameBananaApiTimeoutSec == null ? 100 : (int)_GameBananaApiTimeoutSec; }
@@ -133,8 +133,8 @@ namespace DivaModManager.Common.Config
         private int? _GameBananaApiTimeoutSec { get; set; } = 100;
 
         [DataMember(Name = "divamodarchive_api_timeout")]
-        [DataMemberCommentEN("DivaModArchive API timeout in seconds.\n(we are currently testing whether this parameter works as expected)\nDefault : 100")]
-        [DataMemberCommentJP("DivaModArchive API のタイムアウト（単位：秒）\n（現在、このパラメータが期待どおりに動作するかどうかをテスト中です）\nDefault：100")]
+        [DataMemberCommentEN("Currently not in use\nDivaModArchive API timeout in seconds.\n(we are currently testing whether this parameter works as expected)\nDefault : 100")]
+        [DataMemberCommentJP("現在使用されておりません\nDivaModArchive API のタイムアウト（単位：秒）\n（現在、このパラメータが期待どおりに動作するかどうかをテスト中です）\nDefault：100")]
         public int DivaModArchiveApiTimeoutSec
         {
             get { return _DivaModArchiveApiTimeoutSec == null ? 100 : (int)_DivaModArchiveApiTimeoutSec; }
@@ -143,8 +143,8 @@ namespace DivaModManager.Common.Config
         private int? _DivaModArchiveApiTimeoutSec { get; set; } = 100;
 
         [DataMember(Name = "browser_user_agent")]
-        [DataMemberCommentEN("Set the UserAgent (do not change from default unless necessary)\nDefault : \"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"")]
-        [DataMemberCommentJP("UserAgentを設定します（必要がない限りデフォルトから変更しないでください）\nDefault：\"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"")]
+        [DataMemberCommentEN("Currently not in use\nSet the UserAgent (do not change from default unless necessary)\nDefault : \"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"")]
+        [DataMemberCommentJP("現在使用されておりません\nUserAgentを設定します（必要がない限りデフォルトから変更しないでください）\nDefault：\"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\"")]
         public string BrowserUserAgent
         {
             get { return _BrowserUserAgent == null ? "\"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\";" : (string)_BrowserUserAgent; }
@@ -153,8 +153,8 @@ namespace DivaModManager.Common.Config
         private string? _BrowserUserAgent { get; set; } = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
 
         [DataMember(Name = "gamebanana_cache_control_max_age")]
-        [DataMemberCommentEN("GameBanana's Cache-Control (Unit: seconds)\nDefault : 600")]
-        [DataMemberCommentJP("GameBananaのCache-Control（単位：秒）\nDefault：600")]
+        [DataMemberCommentEN("Currently not in use\nGameBanana's Cache-Control (Unit: seconds)\nDefault : 600")]
+        [DataMemberCommentJP("現在使用されておりません\nGameBananaのCache-Control（単位：秒）\nDefault：600")]
         public int GameBananaCacheControlMaxAge
         {
             get { return _GameBananaCacheControlMaxAge == null ? 600 : (int)_GameBananaCacheControlMaxAge; }
@@ -163,8 +163,8 @@ namespace DivaModManager.Common.Config
         private int? _GameBananaCacheControlMaxAge { get; set; } = 600;
 
         [DataMember(Name = "diva_mod_archive_cache_control_max_age")]
-        [DataMemberCommentEN("DivaModArchive's Cache-Control (Unit: seconds)\nDefault : 600")]
-        [DataMemberCommentJP("DivaModArchiveのCache-Control（単位：秒）\nDefault：600")]
+        [DataMemberCommentEN("Currently not in use\nDivaModArchive's Cache-Control (Unit: seconds)\nDefault : 600")]
+        [DataMemberCommentJP("現在使用されておりません\nDivaModArchiveのCache-Control（単位：秒）\nDefault：600")]
         public int DivaModArchiveCacheControlMaxAge
         {
             get { return _DivaModArchiveCacheControlMaxAge == null ? 600 : (int)_DivaModArchiveCacheControlMaxAge; }
@@ -173,8 +173,8 @@ namespace DivaModManager.Common.Config
         private int? _DivaModArchiveCacheControlMaxAge { get; set; } = 600;
 
         [DataMember(Name = "git_hub_cache_control_max_age")]
-        [DataMemberCommentEN("GitHub's Cache-Control (Unit: seconds)\nDefault : 600")]
-        [DataMemberCommentJP("GitHubのCache-Control（単位：秒）\nDefault：600")]
+        [DataMemberCommentEN("Currently not in use\nGitHub's Cache-Control (Unit: seconds)\nDefault : 600")]
+        [DataMemberCommentJP("現在使用されておりません\nGitHubのCache-Control（単位：秒）\nDefault：600")]
         public int GitHubCacheControlMaxAge
         {
             get { return _GitHubCacheControlMaxAge == null ? 600 : (int)_GitHubCacheControlMaxAge; }
@@ -184,8 +184,8 @@ namespace DivaModManager.Common.Config
 
         // 注意：使用する場合でもバージョンチェックは毎回行う
         [DataMember(Name = "winrar_check_dialog")]
-        [DataMemberCommentEN("Use WinRAR to extract the .rar file? pop-up window.\nDefault : false")]
-        [DataMemberCommentJP("起動時に「WinRARの使用を確認する」ポップアップを表示します。\nDefault：false")]
+        [DataMemberCommentEN("Currently not in use\nUse WinRAR to extract the .rar file? pop-up window.\nDefault : false")]
+        [DataMemberCommentJP("現在使用されておりません\n起動時に「WinRARの使用を確認する」ポップアップを表示します。\nDefault：false")]
         public bool WinRarCheckDialog
         {
             get { return _WinRarCheckDialog != null && (bool)_WinRarCheckDialog; }
@@ -194,8 +194,8 @@ namespace DivaModManager.Common.Config
         private bool? _WinRarCheckDialog { get; set; } = false;
 
         [DataMember(Name = "winrar_use")]
-        [DataMemberCommentEN("Current WinRAR usage setting.(To be implemented in the future)\nDefault : false")]
-        [DataMemberCommentJP("現在の WinRAR の使用設定(今後実装予定)\nDefault：false")]
+        [DataMemberCommentEN("Currently not in use\nCurrent WinRAR usage setting.(To be implemented in the future)\nDefault : false")]
+        [DataMemberCommentJP("現在使用されておりません\n現在の WinRAR の使用設定\nDefault：false")]
         public bool WinRarUse
         {
             get { return _WinRarUse != null && (bool)_WinRarUse; }
@@ -204,8 +204,8 @@ namespace DivaModManager.Common.Config
         private bool? _WinRarUse { get; set; } = false;
 
         [DataMember(Name = "sevenzip_check_dialog")]
-        [DataMemberCommentEN("Use 7-Zip to extract the .7z file? pop-up window.\nDefault : true")]
-        [DataMemberCommentJP("起動時に「7-Zipの使用を確認する」ポップアップを表示します。\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nUse 7-Zip to extract the .7z file? pop-up window.\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\n起動時に「7-Zipの使用を確認する」ポップアップを表示します。\nDefault：true")]
         public bool SevenZipCheckDialog
         {
             get { return _SevenZipCheckDialog != null && (bool)_SevenZipCheckDialog; }
@@ -215,8 +215,8 @@ namespace DivaModManager.Common.Config
 
         // 注意：使用する場合でもバージョンチェックは毎回行う
         [DataMember(Name = "sevenzip_use")]
-        [DataMemberCommentEN("Current 7-Zip usage setting.\nDefault : true")]
-        [DataMemberCommentJP("現在の 7-Zip の使用設定\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nCurrent 7-Zip usage setting.\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\n現在の 7-Zip の使用設定\nDefault：true")]
         public bool SevenZipUse
         {
             get { return _SevenZipUse != null && (bool)_SevenZipUse; }
@@ -306,11 +306,8 @@ namespace DivaModManager.Common.Config
         [DataMember(Name = "mask_log")]
         [DataMemberCommentEN("Masks personal information (such as various directory information) from log file output.\nDefault : true")]
         [DataMemberCommentJP("ログファイル出力に個人情報 (各種ディレクトリ情報など) をマスクします。\nDefault：true")]
-#if DEBUG
-        public bool MaskTextLog { get; set; } = false;
-#else
+
         public bool MaskTextLog { get; set; } = true;
-#endif
 
         [DataMember(Name = "screenshot_dpi")]
         [DataMemberCommentEN("DPI of screenshot (100 to 300)\nOther values ​​will be set to Default.\nDefault : 200")]
@@ -389,18 +386,18 @@ namespace DivaModManager.Common.Config
 
 
         [DataMember(Name = "gamebanana_tab_enable")]
-        [DataMemberCommentEN("Whether or not you can press the GameBanana tab. If you want to deny GameBanana connections for any reason, set this to false.\nDefault : true")]
-        [DataMemberCommentJP("GameBananaタブを有効にします。何らかの理由でGameBananaの接続を拒否したい場合はfalseに設定してください。\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nWhether or not you can press the GameBanana tab. If you want to deny GameBanana connections for any reason, set this to false.\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\nGameBananaタブを有効にします。何らかの理由でGameBananaの接続を拒否したい場合はfalseに設定してください。\nDefault：true")]
         public bool GameBananaTabEnable { get; set; } = true;
 
         [DataMember(Name = "divamodarchive_tab_enable")]
-        [DataMemberCommentEN("Whether or not you can press the Diva Mod Archive tab. If you want to deny Diva Mod Archive connections for any reason, set this to false.\nDefault : true")]
-        [DataMemberCommentJP("Diva Mod Archiveタブを有効にします。何らかの理由でDiva Mod Archiveの接続を拒否したい場合はfalseに設定してください。\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nWhether or not you can press the Diva Mod Archive tab. If you want to deny Diva Mod Archive connections for any reason, set this to false.\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\nDiva Mod Archiveタブを有効にします。何らかの理由でDiva Mod Archiveの接続を拒否したい場合はfalseに設定してください。\nDefault：true")]
         public bool DivaModArchiveTabEnable { get; set; } = true;
 
         [DataMember(Name = "debug_dialog")]
-        [DataMemberCommentEN("Displaying a pop-up window when the debug tab is displayed.\nDefault : true")]
-        [DataMemberCommentJP("デバッグタブが表示された時にポップアップを表示します。\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nDisplaying a pop-up window when the debug tab is displayed.\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\nデバッグタブが表示された時にポップアップを表示します。\nDefault：true")]
         public bool DebugDialog
         {
             get { return _DebugDialog != null && (bool)_DebugDialog; }
@@ -409,8 +406,8 @@ namespace DivaModManager.Common.Config
         private bool? _DebugDialog { get; set; } = true;
 
         [DataMember(Name = "drop_divamodloader_check")]
-        [DataMemberCommentEN("Enables installation of DivaModLoader by drag and drop. \n (This feature is in the experimental stage. If DivaModLoader is not recognized correctly set it to false, and install it using the Update Check button instead of drag and drop.)\nDefault : true")]
-        [DataMemberCommentJP("DivaModLoaderをドラッグ＆ドロップでインストール可能にします。\n（この機能は試験段階です。DivaModLoaderが正しく認識されない場合はfalseに設定して、ドラッグ＆ドロップではなくUpdate Checkボタンからインストールしてください。）\nDefault：true")]
+        [DataMemberCommentEN("Currently not in use\nEnables installation of DivaModLoader by drag and drop. \n (This feature is in the experimental stage. If DivaModLoader is not recognized correctly set it to false, and install it using the Core Update button instead of drag and drop.)\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\nDivaModLoaderをドラッグ＆ドロップでインストール可能にします。\n（この機能は試験段階です。DivaModLoaderが正しく認識されない場合はfalseに設定して、ドラッグ＆ドロップではなくCore Updateボタンからインストールしてください。）\nDefault：true")]
         public bool DropDivaModLoaderCheck
         {
             get { return _DropDivaModLoaderCheck != null && (bool)_DropDivaModLoaderCheck; }
@@ -429,8 +426,8 @@ namespace DivaModManager.Common.Config
         private bool? _ConflictModWhenCreateScreenShot { get; set; } = true;
 
         [DataMember(Name = "github_sponsors_window")]
-        [DataMemberCommentEN("Display the GitHub Sponsor window at startup.\nDefault : true")]
-        [DataMemberCommentJP("起動時にGitHubスポンサーウィンドウを表示する。\nDefault : true")]
+        [DataMemberCommentEN("Currently not in use\nDisplay the GitHub Sponsor window at startup.\nDefault : true")]
+        [DataMemberCommentJP("現在使用されておりません\n起動時にGitHubスポンサーウィンドウを表示する。\nDefault : true")]
         public bool GitHubSposorsWindow
         {
             get { return _GitHubSposorsWindow != null && (bool)_GitHubSposorsWindow; }

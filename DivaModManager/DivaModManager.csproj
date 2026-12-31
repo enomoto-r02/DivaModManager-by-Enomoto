@@ -8,7 +8,7 @@
     <NoWarn>$(NoWarn);XDG0003</NoWarn>
     <ApplicationIcon>Assets\miku.ico</ApplicationIcon>
     <AssemblyName>DivaModManager</AssemblyName>
-    <AssemblyVersion>1.3.1.35</AssemblyVersion>
+    <AssemblyVersion>1.3.1.36</AssemblyVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Platforms>AnyCPU;x64</Platforms>
     <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
@@ -47,11 +47,10 @@
     <None Remove="Assets\preview.png" />
     <None Remove="Assets\preview_enomoto.png" />
     <None Remove="Assets\github-mark-white.png" />
-    <None Remove="Downloads\Do not place files under this folder" />
+    <None Remove="Assets\preview_offline.png" />
     <None Remove="GameBanana.png" />
     <None Remove="License.txt" />
     <None Remove="update.txt" />
-    <None Remove="x64\7z.dll" />
   </ItemGroup>
 
   <ItemGroup>
@@ -65,9 +64,6 @@
     </Resource>
     <Resource Include="Assets\fontawesome\circle-info.png" />
     <Resource Include="Assets\fontawesome\search.png" />
-    <Content Include="Downloads\Do not place files under this folder">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="License.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -80,9 +76,6 @@
     <Content Include="Licenses\BSD 3-Clause license.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="Licenses\GNU LGPL License (7-Zip).txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="Licenses\GPL-3.0 license (DivaModManager).txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -92,12 +85,9 @@
     <Content Include="Licenses\MIT License.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="x64\7z.dll">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Resource Include="Assets\dummy.png" />
     <EmbeddedResource Include="Resources\Message.toml">
-      <CopyToOutputDirectory></CopyToOutputDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
 
@@ -115,7 +105,6 @@
     <Resource Include="Assets\caution.png" />
     <Resource Include="Assets\DMA_BLACK.png" />
     <Resource Include="Assets\dml.png" />
-    <Resource Include="Assets\GameBanana.png" />
     <Resource Include="Assets\mmplus.png">
       <CopyToOutputDirectory></CopyToOutputDirectory>
     </Resource>
@@ -129,12 +118,10 @@
     <Resource Include="Assets\preview_enomoto.png" />
     <Resource Include="Assets\github-mark-white.png" />
     <Resource Include="Assets\gift-solid.png" />
+    <Resource Include="Assets\preview_offline.png" />
     <Resource Include="Common\Style\Button.xaml" />
     <Resource Include="Common\Style\ComboBox.xaml" />
     <Resource Include="Common\Style\ScrollViewer.xaml" />
-    <Content Include="x64\7z.exe">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
 
   <ItemGroup>
@@ -184,36 +171,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="BASE\diva_dlc00\Place the data extracted from the game here">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="BASE\diva_dlc00_region\Place the data extracted from the game here">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="BASE\diva_main\Place the data extracted from the game here">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="BASE\diva_main_region\Place the data extracted from the game here">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="BASE\PathList.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="BASE\PathTree.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="ErrorReportTemplate Example%28EN%29.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="ErrorReportTemplate%28EN%29.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="ErrorReportTemplate\ErrorReportTemplate Example%28EN%29.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="ErrorReportTemplate\ErrorReportTemplate(EN).txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -222,18 +179,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="readme_jp.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="ErrorReportTemplate\エラー報告用テンプレート 記入例(JP).txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="ErrorReportTemplate\エラー報告用テンプレート(JP).txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="エラー報告用テンプレート 記入例%28JP%29.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="エラー報告用テンプレート%28JP%29.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>

@@ -19,31 +19,29 @@ namespace DivaModManager.Features.DMM
             try
             {
                 Directory.CreateDirectory(destDirPath);
-                using (Stream stream = File.OpenRead(sourceFilePath))
-                using (var reader = ReaderFactory.OpenReader(stream))
+                using Stream stream = File.OpenRead(sourceFilePath);
+                using var reader = ReaderFactory.OpenReader(stream);
+                while (reader.MoveToNextEntry())
                 {
-                    while (reader.MoveToNextEntry())
+                    if (!reader.Entry.IsDirectory)
                     {
-                        if (!reader.Entry.IsDirectory)
+                        var entryKey = reader.Entry.Key?.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                        if (string.IsNullOrEmpty(entryKey))
+                            continue;
+                        var fullDest = Path.GetFullPath(Path.Combine(destDirPath, entryKey));
+                        var fullRoot = Path.GetFullPath(destDirPath);
+
+                        if (!FileHelper.PathStartsWith(fullDest, fullRoot))
                         {
-                            var entryKey = reader.Entry.Key?.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-                            if (string.IsNullOrEmpty(entryKey))
-                                continue;
-                            var fullDest = Path.GetFullPath(Path.Combine(destDirPath, entryKey));
-                            var fullRoot = Path.GetFullPath(destDirPath);
-
-                            if (!FileHelper.PathStartsWith(fullDest, fullRoot))
-                            {
-                                Logger.WriteLine($"Blocked ZipSlip path: '{reader.Entry.Key}' -> '{fullDest}'", LoggerType.Error);
-                                continue;
-                            }
-
-                            reader.WriteEntryToDirectory(destDirPath, new ExtractionOptions()
-                            {
-                                ExtractFullPath = true,
-                                Overwrite = true
-                            });
+                            Logger.WriteLine($"Blocked ZipSlip path: '{reader.Entry.Key}' -> '{fullDest}'", LoggerType.Error);
+                            continue;
                         }
+
+                        reader.WriteEntryToDirectory(destDirPath, new ExtractionOptions()
+                        {
+                            ExtractFullPath = true,
+                            Overwrite = true
+                        });
                     }
                 }
             }

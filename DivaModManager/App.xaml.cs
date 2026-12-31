@@ -2,8 +2,6 @@
 using DivaModManager.Common.Helpers;
 using DivaModManager.Common.MessageWindow;
 using DivaModManager.Features.Debug;
-using DivaModManager.Features.Download;
-using DivaModManager.Features.Extract;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -22,7 +20,7 @@ namespace DivaModManager
     {
         public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
-        public static readonly string TestVersion = "";
+        public static readonly string TestVersion = "RC1";
 
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
@@ -90,23 +88,23 @@ namespace DivaModManager
 
             SetLanguage();
 
-            if (Global.ConfigToml.GitHubSposorsWindow || Global.IsUpdateConfigVersion)
-            {
-                var resWindow = WindowHelper.DMMWindowOpenAsync(87).Result;
-                if (resWindow == WindowHelper.WindowCloseStatus.YesCheck) { Global.ConfigToml.GitHubSposorsWindow = false; }
-            }
+            //if (Global.ConfigToml.GitHubSposorsWindow || Global.IsUpdateConfigVersion)
+            //{
+            //    var resWindow = WindowHelper.DMMWindowOpenAsync(87).Result;
+            //    if (resWindow == WindowHelper.WindowCloseStatus.YesCheck) { Global.ConfigToml.GitHubSposorsWindow = false; }
+            //}
 
-            if ((int)Logger.Mode >= (int)Logger.DEBUG_MODE.DEBUG && Global.ConfigToml.DebugDialog)
-            {
-                var resWindow = WindowHelper.DMMWindowOpenAsync(42).Result;
-                if (resWindow == WindowHelper.WindowCloseStatus.YesCheck) { Global.ConfigToml.DebugDialog = false; }
-            }
+            //if ((int)Logger.Mode >= (int)Logger.DEBUG_MODE.DEBUG && Global.ConfigToml.DebugDialog)
+            //{
+            //    var resWindow = WindowHelper.DMMWindowOpenAsync(42).Result;
+            //    if (resWindow == WindowHelper.WindowCloseStatus.YesCheck) { Global.ConfigToml.DebugDialog = false; }
+            //}
 
-            Extractor.InitSevenZipLocal();
+            //Extractor.InitSevenZipLocal();
             //Extractor.InitWinRar();
 
             RegistryConfig.UpdateGBHandler();
-            InitHttpClientSetting();
+            //InitHttpClientSetting();
 
             // check arguments
             var argsIndex = e.Args.ToList().IndexOf("-download");
@@ -118,7 +116,8 @@ namespace DivaModManager
             {
                 if (Application.Current.Dispatcher.CheckAccess())
                 {
-                    new ModDownloader().Download(e.Args[argsIndex + 1]);
+                    //new ModDownloader().Download(e.Args[argsIndex + 1]);
+                    var resWindow = WindowHelper.DMMWindowOpenAsync(91).Result;
                 }
             }
             else
@@ -130,7 +129,8 @@ namespace DivaModManager
             {
                 ShutdownMode = ShutdownMode.OnMainWindowClose;
 
-                MainWindow mw = new(e);
+                //MainWindow mw = new(e);
+                MainWindow mw = new();
                 MainWindow = mw;
                 mw.Show();
             }
@@ -220,7 +220,7 @@ namespace DivaModManager
                         if (!p.Responding)
                         {
                             cnt++;
-                            var resMessageBox = MessageBox.Show($"DivaModManager by Enomoto ({cnt}) is already running but is not responding.\nDo you want to force quit it?", "Warning", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation);
+                            var resMessageBox = MessageBox.Show($"DivaModManager Offline ({cnt}) is already running but is not responding.\nDo you want to force quit it?", "Warning", MessageBoxButton.OKCancel, MessageBoxImage.Exclamation);
                             if (resMessageBox == MessageBoxResult.OK)
                             {
                                 try
@@ -268,7 +268,7 @@ namespace DivaModManager
             {
                 //p.WaitForInputIdle();
 
-                MessageBox.Show("DivaModManager by Enomoto is already running", "Warning", MessageBoxButton.OK, MessageBoxImage.Exclamation);
+                MessageBox.Show("DivaModManager Offline is already running", "Warning", MessageBoxButton.OK, MessageBoxImage.Exclamation);
 
                 using MainWindow mainWindow = new();
                 var x = (SystemParameters.PrimaryScreenWidth / 2) - (mainWindow.MinWidth / 2);
