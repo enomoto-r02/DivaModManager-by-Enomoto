@@ -3051,9 +3051,8 @@ namespace DivaModManager
                 return;
             }
 
-            var confirm = MessageBox.Show($"Sort by {header}.\nThe priority of the mod will change significantly.\n\nAre you sure?",
-                                          "Attention.", MessageBoxButton.OKCancel, MessageBoxImage.Question);
-            if (confirm != MessageBoxResult.OK) return;
+            var msgParam = new List<string> { header };
+            if (App.Current.Dispatcher.Invoke(() => WindowHelper.DMMWindowOpen(93, msgParam)) == WindowHelper.WindowCloseStatus.No) return;
 
             switch (header)
             {
