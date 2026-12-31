@@ -3199,6 +3199,36 @@ namespace DivaModManager
 
         private void ModGrid_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            var grid = (DataGrid)sender;
+
+            if (grid.ItemsSource == null || grid.Items.Count == 0)
+                return;
+
+            int targetIndex = -1;
+
+            switch (e.Key)
+            {
+                case Key.Home:
+                    targetIndex = 0;
+                    break;
+
+                case Key.End:
+                    targetIndex = grid.Items.Count - 1;
+                    break;
+            }
+
+            if (targetIndex >= 0)
+            {
+                e.Handled = true;
+
+                var item = grid.Items[targetIndex];
+
+                grid.SelectedItem = item;
+                grid.CurrentCell = new DataGridCellInfo(item, grid.Columns[0]);
+
+                grid.ScrollIntoView(item, grid.Columns[0]);
+            }
+
             string header = ModGrid.CurrentColumn?.Header?.ToString();
             if (string.IsNullOrEmpty(header)) return;
 
